@@ -45,7 +45,7 @@ counts_col <- grep(
   x = names(os_data),
   value = TRUE)
 
-# Keep raw counts of patients alogn with gene name and type
+# Keep raw counts of patients along with gene name and type
 
 counts_raw <- os_data %>% 
   dplyr::select(all_of(counts_col),
@@ -106,7 +106,7 @@ colnames(counts_data) <- sub(
   replacement = "",
   x = colnames(counts_data))
 
-# As well as the pattern specifying priary tumor since they all ar
+# As well as the pattern specifying priary tumor since they all are
 
 colnames(counts_data) <- sub(
   pattern = "-01R", 
