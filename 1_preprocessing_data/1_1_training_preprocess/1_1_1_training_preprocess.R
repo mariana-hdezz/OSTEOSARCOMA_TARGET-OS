@@ -106,7 +106,7 @@ colnames(counts_data) <- sub(
   replacement = "",
   x = colnames(counts_data))
 
-# As well as the pattern specifying priary tumor since they all are
+# As well as the pattern specifying primary tumor since they all are
 
 colnames(counts_data) <- sub(
   pattern = "-01R", 
