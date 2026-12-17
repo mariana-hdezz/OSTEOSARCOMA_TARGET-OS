@@ -9,35 +9,50 @@ library(tibble)
 library(tidyr)
 
 
+# Load data
 
 fpkm_data <- readRDS("output_data/fpkm_data.RDS")
 metadata_os <- readRDS("output_data/metadata_os.RDS")
+
+
+# Prepare data
 
 fpkm_data <- fpkm_data[-1,]
 
 metadata_os_bor <- metadata_os %>% 
   dplyr::select(sample, 
-                survival_stat) 
-
-boruta_df_small <- 
-  fpkm_data %>% 
-  t() %>% 
-  as.data.frame() %>% 
-  rownames_to_column("sample") %>% 
-  left_join(metadata_os_bor, by = "sample") %>% 
-  dplyr::rename(survival_status = survival_stat) %>% 
-  column_to_rownames("sample") %>% 
-  drop_na(survival_status) 
+                survival_stat,
+                survival_time) 
 
 
-# 5.3 Fix any non-standard gene names 
+boruta_df_small <-
+  fpkm_data %>%
+  t() %>% # Transpose 
+  as.data.frame() %>%
+  rownames_to_column("sample") %>%
+  left_join(metadata_os_bor, by = "sample") %>% # Join fpkm + metadata 
+  dplyr::rename(survival_status = survival_stat) %>%
+  column_to_rownames("sample") %>%
+  drop_na(survival_status, survival_time) 
+
+
+
+# Fix any non-standard gene names 
 
 colnames(boruta_df_small) <- make.names(colnames(boruta_df_small))
 
-boruta_df_small <- boruta_df_small %>% 
+boruta_df <- boruta_df_small %>% 
   mutate(survival_status = factor(survival_status))
 
-dim(boruta_df_small)
+dim(boruta_df)
+
+
+# Create surv_obj
+
+boruta_df <- boruta_df %>% 
+  as.data.frame() %>% 
+  mutate(surv_obj = Surv(time = boruta_df$survival_time, event = boruta_df$survival_status)) 
+
 
 # 6. Parallel Function  ---------------------------------
 
@@ -99,11 +114,14 @@ for (i in 1:100) {
   }
   
   
+  
+  # 7. Run Parallelized Boruta ---------------------------
+  
   # Prepare clean X and Y
   
-  x_data <- boruta_df_small_pert[, setdiff(colnames(boruta_df_small_pert), "survival_status")]
+  x_data <-  boruta_df[, setdiff(colnames(boruta_df), c("surv_obj", "survival_status", "survival_time"))]
   
-  y_data <- boruta_df_small_pert$survival_status
+  y_data <- boruta_df$surv_obj
   
   # log2 transformation (FPKM + 1)
   x_log2 <- log2(x_data + 1)

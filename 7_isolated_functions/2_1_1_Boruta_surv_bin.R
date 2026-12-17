@@ -78,7 +78,7 @@ impRangerSurv <- function(x, y, ...) {
 
 # Prepare clean X and Y
 
-x_data <-  boruta_df[, setdiff(colnames(boruta_df), "surv_obj")]
+x_data <-  boruta_df[, setdiff(colnames(boruta_df), c("surv_obj", "survival_status", "survival_time"))]
 
 y_data <- boruta_df$surv_obj
 
