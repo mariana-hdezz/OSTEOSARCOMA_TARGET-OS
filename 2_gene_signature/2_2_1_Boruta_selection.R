@@ -44,7 +44,7 @@ boruta_tent_pert <- readRDS("results/boruta/boruta_tent_pert.RDS")
 
 set_size <- list()
 
-for (i in 1:100) { # For loop that obtains each signature full object, calculates the length and then assigns it to list named by number of iteration
+for (i in 1:100) { # For loop that obtains each signatue full object, calculates the length and then assigns it to list named by number of iteration
 
   x <- boruta_sign[[i]]
 
@@ -60,12 +60,12 @@ summary(unlist(set_size))
 
 table(unlist(set_size))[table(unlist(set_size)) == max(table(unlist(set_size)))]
 
-# Table with name and frequency of appearance for pure confirmed
+# Table with name and freuency of apperance for pure confirmed
 
 confirmed <- as.data.frame(table(unlist(boruta_list))) %>% 
   dplyr::rename(Confirmed = "Freq")
 
-# Table with name and frequency of appearance for genes confirmed after forcing tentative decision
+# Table with name and freuency of apperance for genes confirmed after forcing tenttaive decision
 
 tentative_confirmed <- as.data.frame(table(unlist(boruta_tent))) %>%  
   dplyr::rename(Tentative = "Freq") 

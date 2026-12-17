@@ -64,6 +64,11 @@ sil <- silhouette(clusters, dist_counts)
 
 mean(sil[, "sil_width"])
 
+sil %>% 
+  as.data.frame() %>% 
+  group_by(cluster) %>% 
+  summarise(m_sil = mean(sil_width), n_pt = n())
+
 # 6. Plot the silhouette profile
 plot(sil, col = 2:(length(unique(as.integer(clusters))) + 1), main = "Hierarchical Silhouette Plot")
 

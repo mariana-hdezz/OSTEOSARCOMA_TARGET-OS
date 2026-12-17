@@ -130,10 +130,11 @@ for (i in 1:100) {
     x = x_log2_filtered,
     y = y_data,
     getImp = impRangerSurv, 
-    doTrace = 1,
+    doTrace = 3,
     maxRuns = 500
   )
   
+  print(y_data)
   
   boruta.signature_tent_fix <- TentativeRoughFix(boruta.signature)
   
