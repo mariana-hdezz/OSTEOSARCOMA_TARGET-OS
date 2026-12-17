@@ -146,7 +146,7 @@ for (i in 1:100) {
   x_log2_filtered <- round(x_log2_filtered, 10)
 
   
-  rm(list = setdiff(ls(), c("x_log2_filtered","y_data", "boruta_df_small", "impRangerSurv", "temp_dir", "i")))
+  rm(list = setdiff(ls(), c("boruta_df", "x_log2_filtered","y_data", "boruta_df_small", "impRangerSurv", "temp_dir", "i")))
   
   gc()
   
@@ -161,7 +161,7 @@ for (i in 1:100) {
     x = x_log2_filtered,
     y = y_data,
     getImp = impRangerSurv, 
-    doTrace = 1,
+    doTrace = 3,
     maxRuns = 500
   )
   
