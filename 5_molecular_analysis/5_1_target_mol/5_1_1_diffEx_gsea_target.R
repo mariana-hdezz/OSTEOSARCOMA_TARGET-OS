@@ -35,6 +35,7 @@ library(clusterProfiler)
 library(tidyr)
 library(msigdbr)
 library(AnnotationDbi)
+library(BiocParallel)
 
 
 # Load data
@@ -155,8 +156,9 @@ for (i in 1:(length(unique(dds$clusters)) - 1)) {
     
     #---------- GENE SET ENRICHMENT ------------
     
+    BiocParallel::register(BiocParallel::SerialParam(), default = TRUE)
+    print("non parallel")
     set.seed(123)
-    
     gse <- gseGO(
       geneList = gene_list,
       ont = "ALL", # One of "BP", "MF, and "CC subontologies or "ALL"

@@ -149,12 +149,12 @@ for (i in 1:nrow(cluster_gene_mean)) {
 
 
 
-write.csv(c1_cent_GO      , "./results/diffex_gsea_gse/c1_cent_GO.csv"      )
-write.csv(c1_cent_hallmark, "./results/diffex_gsea_gse/c1_cent_hallmark.csv")
-write.csv(c2_cent_GO      , "./results/diffex_gsea_gse/c2_cent_GO.csv"      )
-write.csv(c2_cent_hallmark, "./results/diffex_gsea_gse/c2_cent_hallmark.csv")
-write.csv(c3_cent_GO      , "./results/diffex_gsea_gse/c3_cent_GO.csv"      )
-write.csv(c3_cent_hallmark, "./results/diffex_gsea_gse/c3_cent_hallmark.csv")
+write.csv(c1_cent_GO      , "./results/diffex_gsea_gse/c1_cent_gsemerged_GO.csv"      )
+write.csv(c1_cent_hallmark, "./results/diffex_gsea_gse/c1_cent_gsemerged_hallmark.csv")
+write.csv(c2_cent_GO      , "./results/diffex_gsea_gse/c2_cent_gsemerged_GO.csv"      )
+write.csv(c2_cent_hallmark, "./results/diffex_gsea_gse/c2_cent_gsemerged_hallmark.csv")
+write.csv(c3_cent_GO      , "./results/diffex_gsea_gse/c3_cent_gsemerged_GO.csv"      )
+write.csv(c3_cent_hallmark, "./results/diffex_gsea_gse/c3_cent_gsemerged_hallmark.csv")
 
 
 

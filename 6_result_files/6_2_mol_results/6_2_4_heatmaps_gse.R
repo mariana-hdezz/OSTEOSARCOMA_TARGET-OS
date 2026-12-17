@@ -45,17 +45,17 @@ gsea_c3_vs_c1_hm_gse21257 <- read.csv("results/diffex_gsea_gse/gsea_c3_vs_c1_hm_
 
 ## Mean ranked gsea
 
-c1_cent_GO_gse       <- read.csv("./results/diffex_gsea_gse/c1_cent_GO.csv"      ) %>% 
+c1_cent_GO_gse       <- read.csv("./results/diffex_gsea_gse/c1_cent_gsemerged_GO.csv"      ) %>% 
   column_to_rownames("X")
-c1_cent_hallmark_gse <- read.csv("./results/diffex_gsea_gse/c1_cent_hallmark.csv") %>% 
+c1_cent_hallmark_gse <- read.csv("./results/diffex_gsea_gse/c1_cent_gsemerged_hallmark.csv") %>% 
   column_to_rownames("X")
-c2_cent_GO_gse       <- read.csv("./results/diffex_gsea_gse/c2_cent_GO.csv"      ) %>% 
+c2_cent_GO_gse       <- read.csv("./results/diffex_gsea_gse/c2_cent_gsemerged_GO.csv"      ) %>% 
   column_to_rownames("X")
-c2_cent_hallmark_gse <- read.csv("./results/diffex_gsea_gse/c2_cent_hallmark.csv") %>% 
+c2_cent_hallmark_gse <- read.csv("./results/diffex_gsea_gse/c2_cent_gsemerged_hallmark.csv") %>% 
   column_to_rownames("X")
-c3_cent_GO_gse       <- read.csv("./results/diffex_gsea_gse/c3_cent_GO.csv"      ) %>% 
+c3_cent_GO_gse       <- read.csv("./results/diffex_gsea_gse/c3_cent_gsemerged_GO.csv"      ) %>% 
   column_to_rownames("X")
-c3_cent_hallmark_gse <- read.csv("./results/diffex_gsea_gse/c3_cent_hallmark.csv") %>% 
+c3_cent_hallmark_gse <- read.csv("./results/diffex_gsea_gse/c3_cent_gsemerged_hallmark.csv") %>% 
   column_to_rownames("X")
 
 

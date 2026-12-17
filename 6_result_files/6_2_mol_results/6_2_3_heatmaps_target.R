@@ -34,13 +34,14 @@ if(dir.exists("./results/mul_hm")){
 
 # Load objects for heatmap
 
-gsea_df_GO3_vs_1 <- read_csv("results/diffex_gsea_target/gsea_df_GO3_vs_1.csv")
-gsea_df_GO3_vs_2 <- read_csv("results/diffex_gsea_target/gsea_df_GO3_vs_2.csv")
-gsea_df_GO1_vs_2 <- read_csv("results/diffex_gsea_target/gsea_df_GO1_vs_2.csv")
-gsea_df_GO3_vs_1 <- read_csv("results/diffex_gsea_target/gsea_df_GO3_vs_1.csv")
-gsea_df_HM3_vs_1 <- read_csv("results/diffex_gsea_target/gsea_df_HM3_vs_1.csv")
-gsea_df_HM3_vs_2 <- read_csv("results/diffex_gsea_target/gsea_df_HM3_vs_2.csv")
+gsea_df_GO3_vs_1 <- read_csv("results/diffex_gsea_target/gsea_df_GO3_vs_1.csv") 
+gsea_df_GO3_vs_2 <- read_csv("results/diffex_gsea_target/gsea_df_GO3_vs_2.csv") 
+gsea_df_GO1_vs_2 <- read_csv("results/diffex_gsea_target/gsea_df_GO1_vs_2.csv")  
+gsea_df_HM3_vs_1 <- read_csv("results/diffex_gsea_target/gsea_df_HM3_vs_1.csv") 
+gsea_df_HM3_vs_2 <- read_csv("results/diffex_gsea_target/gsea_df_HM3_vs_2.csv")   
 gsea_df_HM1_vs_2 <- read_csv("results/diffex_gsea_target/gsea_df_HM1_vs_2.csv")
+  
+
 
 
 

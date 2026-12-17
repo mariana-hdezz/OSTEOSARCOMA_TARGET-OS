@@ -37,8 +37,9 @@ gene_list <- sort(gene_list, decreasing = TRUE)
 
 # GSEA object GO
 
+BiocParallel::register(BiocParallel::SerialParam(), default = TRUE)
+print("non parallel")
 set.seed(123)
-
 gse <- gseGO(
   geneList = gene_list, 
   ont = "ALL", 
