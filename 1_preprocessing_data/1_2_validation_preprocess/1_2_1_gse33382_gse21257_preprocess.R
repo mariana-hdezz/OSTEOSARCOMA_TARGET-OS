@@ -32,9 +32,9 @@ annot <- Table(gpl) %>%
                 GB_ACC)
 
 
-# GSE21257 ----------------------------------------------------------------
+#1 GSE21257 ----------------------------------------------------------------
 
-# Counts
+#1.2 Counts
 
 gset_gse21257 <- getGEO("GSE21257", GSEMatrix = TRUE)
 
@@ -70,7 +70,7 @@ counts_data_gse21257 <-
   dplyr::select(- var) %>% 
   column_to_rownames("Symbol")
 
-# Metadata
+#1.3 Metadata
 
 metadata_gse21257 <- pheno_gse21257 %>%  
   mutate(age_yr = round(parse_number(as.character(characteristics_ch1)) / 12),
@@ -142,7 +142,7 @@ metadata_gse21257 <- pheno_gse21257 %>%
                    )
                 )
 
-# GSE33382 ----------------------------------------------------------------
+#2 GSE33382 ----------------------------------------------------------------
 
 
 gset_gse33382 <- getGEO("GSE33382", GSEMatrix = TRUE)
@@ -181,7 +181,7 @@ counts_data_gse33382 <-
   column_to_rownames("Symbol")
 
 
-# Metadata
+#2.1 Metadata
 
 metadata_33382 <- pheno_gse33382 %>% 
   mutate(
@@ -253,72 +253,202 @@ metadata_33382 <- pheno_gse33382 %>%
 counts_data_gse33382 <- counts_data_gse33382[, colnames(counts_data_gse33382) %in% metadata_33382$geo_accession]
 
 
-# Batch correction
+
+#3 Identification of overlapping patients and metadata match
+
+# Identify shared ids
+
+intersect(pheno_gse21257$geo_accession, pheno_gse33382$geo_accession)
+head(pheno_gse21257$title)
+head(pheno_gse33382$title)
+
+# Extract ids of GSE33382 with biopsy to have comparable ids
+ids_gse33382 <- pheno_gse33382 %>%
+  filter(`type:ch1` == "biopsy") %>%
+  mutate(
+    patient_id = str_remove(title, "^High-grade osteosarcoma pre-chemotherapy biopsy"),
+    patient_id = str_remove(patient_id, "int$"),
+    patient_id = str_trim(patient_id)
+  ) %>%
+  dplyr::select(geo_accession, patient_id)
+
+# Shared ids
+
+shared_ids <- intersect(ids_gse33382$patient_id, pheno_gse21257$title)
+
+length(shared_ids)
+
+# Add column to gse33382 if patient is in gse21257
+
+ids_gse33382 <- ids_gse33382 %>% 
+  mutate(in_gse21257 = patient_id %in% shared_ids)
+
+sum(ids_gse33382$in_gse21257 == TRUE)
+sum(ids_gse33382$in_gse21257 == FALSE)
+
+dim(pheno_gse21257)
 
 
- 
-metadata_cohort <- bind_rows(metadata_33382 %>% 
-              dplyr::select(geo_accession,
-                     cohort),
-            metadata_gse21257 %>% 
-              dplyr::select(geo_accession,
-                            cohort) 
-            )
+# Extract raw file ids by removing GSM accessions
+
+raw_ids_21257 <- str_remove(basename(pheno_gse21257$supplementary_file), "^GSM[0-9]+_")
+
+raw_ids_33382 <- str_remove(basename(pheno_gse33382$supplementary_file), "^GSM[0-9]+_")
+
+# Identify shared raw file ids
+
+shared_raw_ids <- intersect(raw_ids_21257, raw_ids_33382)
+
+# Search for duplicated raw file ids
+
+anyDuplicated(raw_ids_21257)
+anyDuplicated(raw_ids_33382)
+
+# Check tissue type of shared samples
+
+table(pheno_gse33382$`type:ch1`[raw_ids_33382 %in% shared_raw_ids])
 
 
-counts_merged <- merge(counts_data_gse33382, counts_data_gse21257, by = 0 , all = TRUE) %>% 
-  tibble::column_to_rownames("Row.names")
+#3.1 Match samples using raw file ids
 
-pca_data <- prcomp(t(counts_merged), center = TRUE, scale. = FALSE)
+ids_gse33382 <- ids_gse33382 %>%
+  mutate(
+    matching_id = raw_ids_33382[match(geo_accession, pheno_gse33382$geo_accession)],
+    geo_accession_21257 = pheno_gse21257$geo_accession[match(matching_id, raw_ids_21257)],
+    in_gse21257 = matching_id %in% shared_raw_ids
+  )
 
-
-pca_df <- as_tibble(pca_data$x) %>%
-  mutate(geo_accession = rownames(pca_data$x)) %>%
-  left_join(metadata_cohort, by = "geo_accession")
-
-
-ggplot(pca_df) +
-  aes(x = PC1, y = PC2, color = cohort) +
-  geom_point(size = 4, alpha = 0.8) +
-  labs(
-    title = "PCA",
-    x = "PC1",
-    y = "PC2"
-  ) +
-  theme_minimal()
-
-counts_merged <- counts_merged[, metadata_cohort$geo_accession]
-
-counts_batch <- limma::removeBatchEffect(counts_merged, batch = metadata_cohort$cohort)
+table(ids_gse33382$in_gse21257)
 
 
-pca_data <- prcomp(t(counts_batch), center = TRUE, scale. = FALSE)
+# Add sample matching information to gse33382 metadata
 
+metadata_gse_matched <- metadata_33382 %>% 
+  left_join(ids_gse33382, by = "geo_accession")
 
-pca_df <- as_tibble(pca_data$x) %>%
-  mutate(geo_accession = rownames(pca_data$x)) %>%
-  left_join(metadata_cohort, by = "geo_accession")
-
-
-ggplot(pca_df) +
-  aes(x = PC1, y = PC2, color = cohort) +
-  geom_point(size = 4, alpha = 0.8) +
-  labs(
-    title = "PCA",
-    x = "PC1",
-    y = "PC2"
-  ) +
-  theme_minimal()
+nrow(metadata_33382)
+nrow(metadata_gse_matched)
+table(metadata_gse_matched$in_gse21257)
 
 
 
+#3.2 Select clinical metadata from gse21257
+
+metadata_21257_select <- metadata_gse21257 %>%
+  dplyr::select(
+    geo_accession,
+    age_yr,
+    gender,
+    hist_sub,
+    tumor_loc,
+    huvos,
+    survival_stat,
+    survival_time,
+    relapse_stat,
+    relapse_time,
+    response
+  ) %>%
+  rename_with( ~ paste0(.x, "_21257"), -geo_accession)
+
+# Add clinical data from gse21257
+
+metadata_gse_matched <- metadata_gse_matched %>% 
+  left_join(metadata_21257_select,
+            by = c("geo_accession_21257" = "geo_accession"))
+
+dim(metadata_gse_matched)
+
+colnames(metadata_gse_matched)
+
+table(metadata_gse_matched$in_gse21257)
+
+anyDuplicated(metadata_gse_matched$geo_accession)
+
+length(intersect(
+  metadata_gse_matched$geo_accession,
+  colnames(counts_data_gse33382)
+))
+
+setdiff(metadata_gse_matched$geo_accession,
+        colnames(counts_data_gse33382))
+
+
+
+
+# #4 Batch correction ----------------------------
+# 
+# 
+#  
+# metadata_cohort <- bind_rows(metadata_33382 %>% 
+#               dplyr::select(geo_accession,
+#                      cohort),
+#             metadata_gse21257 %>% 
+#               dplyr::select(geo_accession,
+#                             cohort) 
+#             )
+# 
+# 
+# counts_merged <- merge(counts_data_gse33382, counts_data_gse21257, by = 0 , all = TRUE) %>% 
+#   tibble::column_to_rownames("Row.names")
+# 
+# pca_data <- prcomp(t(counts_merged), center = TRUE, scale. = FALSE)
+# 
+# 
+# pca_df <- as_tibble(pca_data$x) %>%
+#   mutate(geo_accession = rownames(pca_data$x)) %>%
+#   left_join(metadata_cohort, by = "geo_accession")
+# 
+# 
+# ggplot(pca_df) +
+#   aes(x = PC1, y = PC2, color = cohort) +
+#   geom_point(size = 4, alpha = 0.8) +
+#   labs(
+#     title = "PCA",
+#     x = "PC1",
+#     y = "PC2"
+#   ) +
+#   theme_minimal()
+# 
+# counts_merged <- counts_merged[, metadata_cohort$geo_accession]
+# 
+# counts_batch <- limma::removeBatchEffect(counts_merged, batch = metadata_cohort$cohort)
+# 
+# 
+# pca_data <- prcomp(t(counts_batch), center = TRUE, scale. = FALSE)
+# 
+# 
+# pca_df <- as_tibble(pca_data$x) %>%
+#   mutate(geo_accession = rownames(pca_data$x)) %>%
+#   left_join(metadata_cohort, by = "geo_accession")
+# 
+# 
+# ggplot(pca_df) +
+#   aes(x = PC1, y = PC2, color = cohort) +
+#   geom_point(size = 4, alpha = 0.8) +
+#   labs(
+#     title = "PCA",
+#     x = "PC1",
+#     y = "PC2"
+#   ) +
+#   theme_minimal()
+
+
+# Save original metadata from each dataset
 saveRDS(metadata_gse21257, "output_data/metadata_gse21257.RDS")
 saveRDS(metadata_33382, "output_data/metadata_33382.RDS")
+
+# Save preprocessed gene expression data and gene annotation
 saveRDS(counts_data_gse21257, "output_data/counts_data_gse21257.RDS")
 saveRDS(counts_data_gse33382, "output_data/counts_data_gse33382.RDS")
 saveRDS(annot, "output_data/annot.RDS")
-saveRDS(counts_merged, "output_data/counts_merged.RDS")
-saveRDS(counts_batch, "output_data/counts_batch.RDS")
+
+# Save sample matching information and integrated metadata
+saveRDS(ids_gse33382, "output_data/ids_gse33382.RDS")
+saveRDS(metadata_gse_matched, "output_data/metadata_gse_matched.RDS")
+
+
+
+
 
 
 rm(list = ls())
