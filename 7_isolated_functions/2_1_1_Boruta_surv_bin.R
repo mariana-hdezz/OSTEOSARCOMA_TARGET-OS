@@ -22,18 +22,22 @@ fpkm_data <- fpkm_data[-1,]
 metadata_os_bor <- metadata_os %>% 
   dplyr::select(sample, 
                 survival_stat,
-                survival_time) 
+                survival_time)
+
+    # 2 patients from the previous 87 where eliminated because 
+    # they didn't have survival status
 
 
 boruta_df_small <-
   fpkm_data %>%
-  t() %>% # Transpose 
+  t() %>% # Transpose
   as.data.frame() %>%
   rownames_to_column("sample") %>%
-  left_join(metadata_os_bor, by = "sample") %>% # Join fpkm + metadata 
+  left_join(metadata_os_bor, by = "sample") %>% # Join fpkm + metadata
   dplyr::rename(survival_status = survival_stat) %>%
   column_to_rownames("sample") %>%
-  drop_na(survival_status, survival_time) 
+  drop_na(survival_status, survival_time) #2 patients from the main 87 were eliminated when removing NAs 
+
 
 
 

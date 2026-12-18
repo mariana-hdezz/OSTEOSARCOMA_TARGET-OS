@@ -237,7 +237,6 @@ counts_col_fpkm <- grep(pattern = "^fpkm_uq_unstranded_",
                         x = names(os_data),
                         value = TRUE)
 
-
 counts_raw_fpkm <- os_data %>%
   dplyr::select(all_of(counts_col_fpkm), gene_name, gene_type)
 
