@@ -56,32 +56,30 @@ names(files_gsea) <- tools::file_path_sans_ext(basename(files_gsea))
 
 # Read the differential expression files
 
-diffex <- lapply(files_diffex, function(i){
-  
-  read.csv(i) %>% 
+diffex <- lapply(files_diffex, function(i) {
+  read.csv(i) %>%
     column_to_rownames("X")
-
+  
 })
 
 # Read the GSEA  files
 
-gsea <- lapply(files_gsea, function(i){
-  
-  read.csv(i) %>% 
+gsea <- lapply(files_gsea, function(i) {
+  read.csv(i) %>%
     column_to_rownames("X")
   
 })
 
 # Create unique objects for each element in the list of results
 
-for (i in seq_along(diffex)){
+for (i in seq_along(diffex)) {
   name <- names(diffex)[[i]]
   obj <- diffex[[i]]
   assign(name, obj)
-  }
+}
 
 
-for (i in seq_along(gsea)){
+for (i in seq_along(gsea)) {
   name <- names(gsea)[[i]]
   obj <- gsea[[i]]
   assign(name, obj)
@@ -131,19 +129,19 @@ merge1[is.na(merge1)] <- 0 # NAs to 0s
 
 # Calculate distances for dendogram
 
-row_go <- hclust(dist(merge1 %>% 
+row_go <- hclust(dist(merge1 %>%
                         column_to_rownames("path")))
-col_go <- hclust(dist(t(merge1 %>% 
+col_go <- hclust(dist(t(merge1 %>%
                           column_to_rownames("path"))))
 
 # Dendograms
 
-tree_right_go <- ggtree(row_go) + 
-  scale_x_reverse() + 
+tree_right_go <- ggtree(row_go) +
+  scale_x_reverse() +
   scale_y_continuous(expand = c(0, 0))
 
-tree_top_go <- ggtree(col_go, hang = -1) + 
-  layout_dendrogram() + 
+tree_top_go <- ggtree(col_go, hang = -1) +
+  layout_dendrogram() +
   scale_y_reverse(expand = c(0, 0))
 
 
@@ -155,16 +153,16 @@ heat_obj_hist <- merge1 %>%
   )
 
 
-heatmap_hist <- 
-  heat_obj_hist %>% 
+heatmap_hist <-
+  heat_obj_hist %>%
   ggplot(aes(x = comparison, y = path, fill = NES)) +
   geom_tile() +
-  theme_classic() + 
-  scale_fill_distiller(palette = "Spectral")  
-  
-  
-heatmap_hist%>% 
-  insert_right(tree_right_go, width = 0.1) %>% 
+  theme_classic() +
+  scale_fill_distiller(palette = "Spectral")
+
+
+heatmap_hist %>%
+  insert_right(tree_right_go, width = 0.1) %>%
   insert_top(tree_top_go, height = 0.1)
 
 
@@ -210,19 +208,19 @@ merge2[is.na(merge2)] <- 0
 
 # Calculate distances for dendogram
 
-row_go <- hclust(dist(merge2 %>% 
+row_go <- hclust(dist(merge2 %>%
                         column_to_rownames("path")))
-col_go <- hclust(dist(t(merge2 %>% 
+col_go <- hclust(dist(t(merge2 %>%
                           column_to_rownames("path"))))
 
 # Dendograms
 
-tree_right_go <- ggtree(row_go) + 
-  scale_x_reverse() + 
+tree_right_go <- ggtree(row_go) +
+  scale_x_reverse() +
   scale_y_continuous(expand = c(0, 0))
 
-tree_top_go <- ggtree(col_go, hang = -1) + 
-  layout_dendrogram() + 
+tree_top_go <- ggtree(col_go, hang = -1) +
+  layout_dendrogram() +
   scale_y_reverse(expand = c(0, 0))
 
 
@@ -248,7 +246,8 @@ heatmap_hist <-
     low = fill_col["low"],
     mid = fill_col["mid"],
     high = fill_col["high"],
-    midpoint = 0
+    midpoint = 0,
+    limits = c(-4, 4)
   ) +
   scale_x_discrete(
     labels = c(
@@ -274,21 +273,35 @@ heatmap_hist <-
       gsub("_", " ", sub("^HALLMARK_", "", x))
     }
   )
-  
 
 
+# Show NES legend for Figure 4
 
-heatmap_hist_hm <- 
-  heatmap_hist%>% 
-  insert_right(tree_right_go, width = 0.1) %>% 
+heatmap_hist <- heatmap_hist +
+  theme(
+    legend.position = "right",
+    legend.title = element_text(size = 12),
+    legend.text = element_text(size = 11)
+  ) +
+  guides(fill = guide_colourbar(
+    barheight = grid::unit(40, "mm"),
+    barwidth = grid::unit(5, "mm")
+  ))
+
+
+# Combine heatmap and dendrograms
+
+heatmap_hist_hm <-
+  heatmap_hist %>%
+  insert_right(tree_right_go, width = 0.1) %>%
   insert_top(tree_top_go, height = 0.1)
 
 
-saveRDS(heatmap_hist_hm, "results/mul_hm/heatmap_hist_hm_gsemerged.RDS")
+saveRDS(heatmap_hist_hm,
+        "results/mul_hm/heatmap_hist_hm_gsemerged.RDS")
 
 print(rbind(Figure_4E = range(as.matrix(merge2[, -1]), na.rm = TRUE)))
 
 
 rm(list = ls())
 gc()
-

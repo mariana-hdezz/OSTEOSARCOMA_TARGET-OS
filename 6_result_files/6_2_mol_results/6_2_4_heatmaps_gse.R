@@ -169,7 +169,8 @@ for (e in "gsemerged") {
       low = fill_col["low"],
       mid = fill_col["mid"],
       high = fill_col["high"],
-      midpoint = 0
+      midpoint = 0,
+      limits = c(-3, 3)
     ) +
     theme_heatmap +
     theme(legend.position = "none")
@@ -249,7 +250,8 @@ for (e in "gsemerged") {
       low = fill_col["low"],
       mid = fill_col["mid"],
       high = fill_col["high"],
-      midpoint = 0
+      midpoint = 0,
+      limits = c(-3, 3)
     ) +
     theme_heatmap +
     legend
@@ -349,10 +351,12 @@ mean_heatmap_gsea <- gsea_GO_mat_mean %>%
   scale_y_discrete(expand = c(0, 0)) +  
   labs(x = "Clusters", y = "Pathway", fill = "NES", title = "Validation: Mean-ranked GO") +
   scale_fill_gradient2(
-    low = fill_col["low"], 
-    mid = fill_col["mid"], 
+    low = fill_col["low"],
+    mid = fill_col["mid"],
     high = fill_col["high"],
-    midpoint = 0) +
+    midpoint = 0,
+    limits = c(-4, 4)
+  ) +
   theme_heatmap +
   theme(legend.position = "none")
   
@@ -411,10 +415,12 @@ mean_heatmap_gsea_hm <- mean_gsea_hallmark_mat %>%
   scale_y_discrete(expand = c(0, 0)) +  
   labs(x = "Clusters", y = "Pathway", fill = "NES", title = "Validation:\nMean-ranked Hallmarks") + 
   scale_fill_gradient2(
-    low = fill_col["low"], 
-    mid = fill_col["mid"], 
+    low = fill_col["low"],
+    mid = fill_col["mid"],
     high = fill_col["high"],
-    midpoint = 0) +
+    midpoint = 0,
+    limits = c(-4, 4)
+  ) +
   theme_heatmap +
   theme(legend.position = "none") + 
   legend

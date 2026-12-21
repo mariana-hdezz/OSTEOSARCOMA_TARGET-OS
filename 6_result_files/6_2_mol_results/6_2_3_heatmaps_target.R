@@ -142,7 +142,8 @@ heatmap_go <- obj_for_GO %>%
     low = fill_col["low"],
     mid = fill_col["mid"],
     high = fill_col["high"],
-    midpoint = 0
+    midpoint = 0,
+    limits = c(-3, 3)
   ) +
   theme_heatmap +
   theme(legend.position = "none") +
@@ -196,7 +197,8 @@ heatmap_hm <- obj_for_hm %>%
     low = fill_col["low"],
     mid = fill_col["mid"],
     high = fill_col["high"],
-    midpoint = 0
+    midpoint = 0,
+    limits = c(-3, 3)
   ) +
   theme_heatmap +
   scale_x_discrete(labels = c(
@@ -286,7 +288,8 @@ mean_heatmap_gsea_target <- gsea_GO_mat %>%
     low = fill_col["low"],
     mid = fill_col["mid"],
     high = fill_col["high"],
-    midpoint = 0
+    midpoint = 0,
+    limits = c(-4, 4)
   ) +
   theme_heatmap +
   theme(legend.position = "none") +
@@ -363,7 +366,8 @@ mean_heatmap_gsea_hm_target <- gsea_hallmark_mat %>%
     low = fill_col["low"],
     mid = fill_col["mid"],
     high = fill_col["high"],
-    midpoint = 0
+    midpoint = 0,
+    limits = c(-4, 4)
   ) +
   theme_heatmap +
   theme(legend.position = "none") +
