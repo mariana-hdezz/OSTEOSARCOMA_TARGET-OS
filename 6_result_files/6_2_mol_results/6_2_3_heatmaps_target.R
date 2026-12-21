@@ -151,7 +151,7 @@ heatmap_go <- obj_for_GO %>%
     "C1_vs_C2" = "C1 vs C2",
     "C3_vs_C2" = "C3 vs C2"
   )) +
-  labs(fill = "NES", title = "GSEA between clusters Gene Ontology. TARGET-OS", x = "Clusters")
+  labs(fill = "NES", title = "TARGET-OS: Gene Ontology", x = "Clusters")
 
 
 
@@ -199,8 +199,22 @@ heatmap_hm <- obj_for_hm %>%
     midpoint = 0
   ) +
   theme_heatmap +
-  labs(fill = "NES", title = "GSEA between clusters Hallmarks of cancer TARGET-OS", x = "Clusters") +
-  legend
+  scale_x_discrete(labels = c(
+    "C1_vs_C2" = "C1 vs C2",
+    "C3_vs_C1" = "C3 vs C1",
+    "C3_vs_C2" = "C3 vs C2"
+  )) +
+  labs(fill = "NES", title = "TARGET-OS: Hallmarks", x = "Clusters") +
+  legend +
+  theme(
+    legend.position = "right",
+    legend.title = element_text(size = 12),
+    legend.text = element_text(size = 11)
+  ) +
+  guides(fill = guide_colourbar(
+    barheight = grid::unit(40, "mm"),
+    barwidth = grid::unit(5, "mm")
+  ))
 
 heatmap_hm_target <-
   heatmap_hm %>%
@@ -282,7 +296,7 @@ mean_heatmap_gsea_target <- gsea_GO_mat %>%
   labs(x = "Clusters",
        y = "Pathway",
        fill = "NES",
-       title = "GSEA GO from clusters means in TARGET-OS")
+       title = "TARGET-OS: Mean-ranked GO")
 
 
 # Dendograms
@@ -359,7 +373,7 @@ mean_heatmap_gsea_hm_target <- gsea_hallmark_mat %>%
   labs(x = "Clusters",
        y = "Pathway",
        fill = "NES",
-       title = "GSEA Hallmarks from clusters means in TARGET-OS")
+       title = "TARGET-OS:\nMean-ranked Hallmarks")
 
 tree_right_hm <- ggtree(row_hc) +
   scale_x_reverse() +
@@ -387,6 +401,13 @@ print(heatmap_go_target)
 print(heatmap_hm_target)
 print(mean_heatmap_gsea_target)
 print(mean_heatmap_gsea_hm_target)
+
+print(rbind(
+  Figure_3A = range(gsea_GO_heatmap_obj, na.rm = TRUE),
+  Figure_3B = range(gsea_HM_heatmap_obj, na.rm = TRUE),
+  Figure_4A = range(gsea_GO_mat, na.rm = TRUE),
+  Figure_4C = range(gsea_hallmark_mat, na.rm = TRUE)
+))
 
 rm(list = ls())
 gc()

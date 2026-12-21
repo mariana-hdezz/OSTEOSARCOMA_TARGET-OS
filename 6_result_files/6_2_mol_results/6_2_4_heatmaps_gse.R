@@ -25,6 +25,7 @@ library(readr)
 source("config.R")
 
 
+
 # Load data
 
 ## Diff expr gsea
@@ -53,6 +54,21 @@ c3_cent_GO_gse       <- read.csv("./results/diffex_gsea_gse/c3_cent_gsemerged_GO
   column_to_rownames("X")
 c3_cent_hallmark_gse <- read.csv("./results/diffex_gsea_gse/c3_cent_gsemerged_hallmark.csv") %>% 
   column_to_rownames("X")
+
+# Stablish heatmaps general theme
+
+theme_heatmap <- theme_classic(base_size = 8) +
+  theme(
+    axis.text.y = element_text(size = 6, color = "black"),
+    axis.text.x = element_text(size = 7, color = "black"),
+    axis.title.x = element_text(size = 8),
+    axis.title.y = element_blank(),
+    axis.ticks = element_blank(),
+    plot.title = element_text(size = 9, face = "bold", hjust = 0.5),
+    legend.title = element_text(size = 8),
+    legend.text = element_text(size = 7),
+    plot.margin = margin(5, 5, 5, 5)
+  )
 
 
 # Heatmaps for differential expression ranekd GSEA -----------------------------
@@ -136,27 +152,27 @@ for (e in "gsemerged") {
     pivot_longer(cols = c("c3_vs_c2", "c1_vs_c2", "c3_vs_c1"), names_to = "clusters") 
   
   
-  heat_gse_GO <- gsea_GO_mat %>% 
-    mutate(clusters = factor(clusters)) %>% 
+  heat_gse_GO <- gsea_GO_mat %>%
+    mutate(clusters = factor(clusters)) %>%
     ggplot(aes(x = clusters, y = path, fill = value)) +
-    geom_tile(color = "white", lwd = 0.5, linetype = 1) + 
-    labs(x = "Clusters", y = "Pathways", fill = "NES", title = paste("GSEA between clusters Gene Ontology:", e)) +
+    geom_tile(color = "white", linewidth = 0.15) +
+    labs(x = "Clusters",
+         y = "Pathways",
+         fill = "NES",
+         title = "Validation: Gene Ontology") +
     scale_x_discrete(labels = c(
       "c3_vs_c1" = "C3 vs C1",
       "c1_vs_c2" = "C1 vs C2",
-      "c3_vs_c2" = "C3 vs C2")) +
+      "c3_vs_c2" = "C3 vs C2"
+    )) +
     scale_fill_gradient2(
-      low = fill_col["low"], 
-      mid = fill_col["mid"], 
+      low = fill_col["low"],
+      mid = fill_col["mid"],
       high = fill_col["high"],
-      midpoint = 0) +
-    theme_classic(base_size) + 
-    theme(
-      axis.text.y = element_text(size = text_size),
-      axis.text.x = element_text(size = text_size),
-      legend.position = "none",
-      plot.title = element_text(size = text_size)
-    ) 
+      midpoint = 0
+    ) +
+    theme_heatmap +
+    theme(legend.position = "none")
 
   
   tree_right_gse_GO <- ggtree(row_hc_gse_GO, hang = -1) + 
@@ -215,30 +231,38 @@ for (e in "gsemerged") {
   
   
   
-  heat_gse_hallmark <- 
-    gsea_hallmark_mat %>% 
-    mutate(clusters = factor(clusters)) %>% 
+  heat_gse_hallmark <-
+    gsea_hallmark_mat %>%
+    mutate(clusters = factor(clusters)) %>%
     ggplot(aes(x = clusters, y = path, fill = value)) +
-    geom_tile(color = "white", lwd = 0.5, linetype = 1) + 
-    labs(x = "Clusters", y = "Pathway", fill = "NES", title = paste("GSEA between clusters Hallmarks:", e)) +
+    geom_tile(color = "white", linewidth = 0.15) +
+    labs(x = "Clusters",
+         y = "Pathway",
+         fill = "NES",
+         title = "Validation: Hallmarks") +
     scale_x_discrete(labels = c(
       "c3_vs_c1" = "C3 vs C1",
       "c1_vs_c2" = "C1 vs C2",
-      "c3_vs_c2" = "C3 vs C2")) + 
+      "c3_vs_c2" = "C3 vs C2"
+    )) +
     scale_fill_gradient2(
-      low = fill_col["low"], 
-      mid = fill_col["mid"], 
+      low = fill_col["low"],
+      mid = fill_col["mid"],
       high = fill_col["high"],
-      midpoint = 0) +
-    theme_classic(base_size) + 
-    theme(
-      axis.text.y = element_text(size = text_size),
-      axis.text.x = element_text(size = text_size),
-      plot.title = element_text(size = text_size)
-    ) + 
+      midpoint = 0
+    ) +
+    theme_heatmap +
     legend
+  
+  heat_gse_hallmark <- heat_gse_hallmark +
+    theme(
+      legend.position = "right",
+      legend.title = element_text(size = 12),
+      legend.text = element_text(size = 11),
+      legend.key.height = grid::unit(8, "mm"),
+      legend.key.width = grid::unit(3, "mm")
+    )
     
-
   
   tree_right_gse_hallmark <- ggtree(row_hc_gse_hallmark, hang = -1) + 
     scale_x_reverse() + 
@@ -323,19 +347,14 @@ mean_heatmap_gsea <- gsea_GO_mat_mean %>%
   geom_tile(color = "white", lwd = 0.5, linetype = 1) + 
   scale_x_discrete(expand = c(0, 0), labels = c("c1" = "C1", "c3" = "C3", "c2" = "C2")) +  
   scale_y_discrete(expand = c(0, 0)) +  
-  labs(x = "Clusters", y = "Pathway", fill = "NES", title = "GSEA GO means - gse merged validation cohort") +
+  labs(x = "Clusters", y = "Pathway", fill = "NES", title = "Validation: Mean-ranked GO") +
   scale_fill_gradient2(
     low = fill_col["low"], 
     mid = fill_col["mid"], 
     high = fill_col["high"],
     midpoint = 0) +
-  theme_classic(base_size) + 
-  theme(
-    axis.text.y = element_text(size = text_size - 0.5),
-    axis.text.x = element_text(size = text_size),
-    legend.position = "none",
-    plot.title = element_text(size = text_size - 0.5)
-  ) 
+  theme_heatmap +
+  theme(legend.position = "none")
   
 
 
@@ -390,19 +409,14 @@ mean_heatmap_gsea_hm <- mean_gsea_hallmark_mat %>%
   geom_tile(color = "white", lwd = 0.5, linetype = 1) + 
   scale_x_discrete(expand = c(0, 0), labels = c("c1" = "C1", "c3" = "C3", "c2" = "C2")) +  
   scale_y_discrete(expand = c(0, 0)) +  
-  labs(x = "Clusters", y = "Pathway", fill = "NES", title = "GSEA Hallmark means - gse merged validation cohort") + 
+  labs(x = "Clusters", y = "Pathway", fill = "NES", title = "Validation:\nMean-ranked Hallmarks") + 
   scale_fill_gradient2(
     low = fill_col["low"], 
     mid = fill_col["mid"], 
     high = fill_col["high"],
     midpoint = 0) +
-  theme_classic(base_size) + 
-  theme(
-    axis.text.y = element_text(size = text_size -1),
-    axis.text.x = element_text(size = text_size),
-    legend.position = "none",
-    plot.title = element_text(size = text_size)
-  ) + 
+  theme_heatmap +
+  theme(legend.position = "none") + 
   legend
 
 mean_tree_right_hm <- ggtree(mean_row_hc_hm) + 
@@ -423,6 +437,12 @@ saveRDS(mean_heatmap_gsea_gse, "results/mul_hm/mean_heatmap_gsea_gsemerged.RDS")
 saveRDS(gsemerged_plot_gse_go, "results/mul_hm/gsemerged_plot_gse_go.RDS")
 saveRDS(gsemerged_plot_gse_hm, "results/mul_hm/gsemerged_plot_gse_hm.RDS")
 
+print(rbind(
+  Figure_3C = range(gsea_GO_mat$value, na.rm = TRUE),
+  Figure_3D = range(gsea_hallmark_mat$value, na.rm = TRUE),
+  Figure_4B = range(gsea_GO_mat_mean, na.rm = TRUE),
+  Figure_4D = range(mean_gsea_hallmark_mat, na.rm = TRUE)
+))
 
 rm(list = ls())
 gc()

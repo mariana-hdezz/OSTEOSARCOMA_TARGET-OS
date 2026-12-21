@@ -234,32 +234,46 @@ heat_obj_hist <- merge2 %>%
   )
 
 
-heatmap_hist <- 
-  heat_obj_hist %>% 
+heatmap_hist <-
+  heat_obj_hist %>%
   ggplot(aes(x = comparison, y = path, fill = NES)) +
   geom_tile() +
-  labs(title = "GSEA hallmarks histologic subtype comparison") + 
+  labs(title = "Histologic subtypes: Hallmarks") +
   theme(
     axis.text.y = element_text(size = text_size - 1),
     legend.position = "none",
     plot.title = element_text(size = text_size)
-  ) + 
+  ) +
   scale_fill_gradient2(
-    low = fill_col["low"], 
-    mid = fill_col["mid"], 
+    low = fill_col["low"],
+    mid = fill_col["mid"],
     high = fill_col["high"],
-    midpoint = 0) +
+    midpoint = 0
+  ) +
   scale_x_discrete(
     labels = c(
       "c1_vs_c2_hm_osteoblastic"   = "C1 vs C2 Osteoblastic",
       "c3_vs_c1_hm_osteoblastic"   = "C3 vs C1 Osteoblastic",
       "c3_vs_c2_hm_osteoblastic"   = "C3 vs C2 Osteoblastic",
       "c3_vs_c2_hm_chondroblastic" = "C3 vs C2 Chondroblastic"
-    )) +
-  legend + 
-  theme(
-    axis.text.x = element_text(size = 3, angle = 90)
     )
+  ) +
+  legend +
+  theme(
+    axis.text.x = element_text(
+      size = 6,
+      angle = 90,
+      hjust = 1
+    ),
+    axis.text.y = element_text(size = 6, color = "black"),
+    plot.title = element_text(size = 9, face = "bold"),
+    axis.ticks = element_blank()
+  ) +
+  scale_y_discrete(
+    labels = function(x) {
+      gsub("_", " ", sub("^HALLMARK_", "", x))
+    }
+  )
   
 
 
@@ -271,6 +285,8 @@ heatmap_hist_hm <-
 
 
 saveRDS(heatmap_hist_hm, "results/mul_hm/heatmap_hist_hm_gsemerged.RDS")
+
+print(rbind(Figure_4E = range(as.matrix(merge2[, -1]), na.rm = TRUE)))
 
 
 rm(list = ls())

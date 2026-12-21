@@ -18,34 +18,77 @@ gsemerged_plot_gse_hm <- readRDS("./results/mul_hm/gsemerged_plot_gse_hm.RDS")
 heatmap_hist_hm <- readRDS("./results/mul_hm/heatmap_hist_hm_gsemerged.RDS")
 
 
-heatmap_hm_target <- as.ggplot(heatmap_hm_target)
-heatmap_go_target <- as.ggplot(heatmap_go_target)
-gsemerged_plot_gse_go <- as.ggplot(gsemerged_plot_gse_go)
-gsemerged_plot_gse_hm <- as.ggplot(gsemerged_plot_gse_hm)
+# Render individual heatmaps before concatenation
 
-plot_3 <-
-  (((heatmap_go_target / gsemerged_plot_gse_go) +
-      patchwork::plot_layout(heights = c(4, 2))
-  ) |
-    ((heatmap_hm_target / gsemerged_plot_gse_hm) +
-       patchwork::plot_layout(heights = c(4, 2))
-    )) +
-  plot_annotation(tag_levels = list(c("A", "C", "B", "D")))
+render_heatmap <- function(p, width, height) {
+  file <- tempfile(fileext = ".png")
+  
+  png(
+    filename = file,
+    width = width,
+    height = height,
+    units = "mm",
+    res = 600,
+    bg = "white"
+  )
+  
+  print(p)
+  
+  dev.off()
+  
+  img <- png::readPNG(file, native = TRUE)
+  
+  unlink(file)
+  
+  patchwork::wrap_elements(full = grid::rasterGrob(img, interpolate = FALSE))
+}
 
 
-mean_heatmap_gsea_hm_gse    <- as.ggplot(mean_heatmap_gsea_hm_gse   )
-mean_heatmap_gsea_gse       <- as.ggplot(mean_heatmap_gsea_gse      )
-mean_heatmap_gsea_target    <- as.ggplot(mean_heatmap_gsea_target   )
-mean_heatmap_gsea_hm_target <- as.ggplot(mean_heatmap_gsea_hm_target)
-heatmap_hist_hm             <- as.ggplot(heatmap_hist_hm            )
+# Figure 3 individual panels
 
-plot_4 <- 
-  (((mean_heatmap_gsea_target / mean_heatmap_gsea_gse) + plot_layout(heights = c(5, 3))) | 
-    (mean_heatmap_gsea_hm_target / mean_heatmap_gsea_hm_gse) | 
-    heatmap_hist_hm) + 
-  plot_layout(widths = c(5, 3, 3)) +
+panel_A <- render_heatmap(heatmap_go_target, 160, 200)
+panel_B <- render_heatmap(heatmap_hm_target, 160, 200)
+panel_C <- render_heatmap(gsemerged_plot_gse_go, 160, 100)
+panel_D <- render_heatmap(gsemerged_plot_gse_hm, 160, 100)
+
+
+# Concatenate panels
+
+plot_3 <- wrap_plots(
+  panel_A,
+  panel_B,
+  panel_C,
+  panel_D,
+  ncol = 2,
+  widths = c(1, 1),
+  heights = c(4, 2)
+) +
   plot_annotation(tag_levels = "A")
 
+
+# Figure 4 individual panels
+
+panel_4A <- render_heatmap(mean_heatmap_gsea_target, 164, 187.5)
+panel_4B <- render_heatmap(mean_heatmap_gsea_gse, 164, 112.5)
+panel_4C <- render_heatmap(mean_heatmap_gsea_hm_target, 98, 187.5)
+panel_4D <- render_heatmap(mean_heatmap_gsea_hm_gse, 98, 112.5)
+panel_4E <- render_heatmap(heatmap_hist_hm, 98, 300)
+
+
+# Concatenate panels
+
+plot_4 <- wrap_plots(
+  A = panel_4A,
+  B = panel_4B,
+  C = panel_4C,
+  D = panel_4D,
+  E = panel_4E,
+  design = "ACE
+            BDE",
+  widths = c(5, 3, 3),
+  heights = c(5, 3)
+) +
+  plot_annotation(tag_levels = "A")
 
 
 plot_3  %>%
@@ -58,6 +101,7 @@ plot_3  %>%
     units = "mm",
     compression = "lzw"
   )
+
 
 
 
