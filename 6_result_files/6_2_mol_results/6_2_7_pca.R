@@ -1,12 +1,12 @@
 #############################################################################
-#> Script to create PCA based on the gene signature
-#> 
-#> Inputs: vst_counts, metadata_os, gene_signature
-#> 
-#> Results: 
-##> PCA plot
-##> 
-##>  
+#> Script to create PCA based on the gene signature in TARGET-OS
+#> and the validation cohort using merged GSE metadata.
+#>
+#> Inputs: vst_counts, metadata_os, gene_signature,
+#> counts_data_gse33382, metadata_gse_merged_clusters, gene_signature_gse
+#>
+#> Results:
+##> PCA plots and gene contributions to principal components
 #############################################################################
 
 library(ggplot2)
@@ -16,6 +16,7 @@ library(factoextra)
 library(gridExtra)
 library(sigPCA)
 library(RColorBrewer)
+library(patchwork)
 
 source("config.R")
 
@@ -84,20 +85,21 @@ components <-
   grid.arrange(a, b, ncol = 2)
 
 
-batch_counts <- readRDS("output_data/counts_batch.RDS")
-metad_gse33382 <- readRDS("output_data/metadata_gse33382_for_merge.RDS")
-metad_gse21257 <- readRDS("output_data/metadata_gse21257_for_merge.RDS")
-gene_signature_gse <- scan("output_data/gene_signature_gse.csv", sep = ",", what = character()) 
+# Load validation data
 
+counts_gse33382 <- readRDS("output_data/counts_data_gse33382.RDS")
+metad_com <- readRDS("output_data/metadata_gse_merged_clusters.RDS")
+gene_signature_gse <- scan("output_data/gene_signature_gse.csv",
+                           sep = ",",
+                           what = character())
 
-metad_com <- bind_rows(metad_gse33382,
-                       metad_gse21257)
+# Keep genes in signature and patients in merged metadata
 
-batch_counts <- batch_counts[rownames(batch_counts) %in% gene_signature_gse, ]
+counts_gse33382 <- counts_gse33382[rownames(counts_gse33382) %in% gene_signature_gse, metad_com$geo_accession]
 
-batch_counts <- t(batch_counts)
+counts_gse33382 <- t(counts_gse33382) # Transpose for PCA
 
-pca_gse <- prcomp(x = batch_counts)
+pca_gse <- prcomp(x = counts_gse33382)
 
 pca_gse_full <- pca_gse$x
 
@@ -107,7 +109,7 @@ pca_gse_plot <- merge(pca_gse_full, metad_com %>% dplyr::select(clusters, geo_ac
 
 eigens <- get_eigenvalue(pca_gse)
 
-sig_pc <- sigPCA::sigPCA(batch_counts)
+sig_pc <- sigPCA::sigPCA(counts_gse33382)
 
 sig_pc
 
@@ -118,7 +120,7 @@ pca_gse_plot <-
   labs(
     x = paste0("PC1 ",  round(eigens[1, 1], 2), "%"),
     y =   paste0("PC2 ", round(eigens[2, 1], 2), "%"),
-    title = "Principal component analysis of the gene signature in validation set"
+    title = "Principal component analysis of gene signature in merged GSE validation"
   ) +
   theme_classic(base_size = base_size) + 
   scale_color_manual(values = col_scheme) +
@@ -144,7 +146,7 @@ supp_3 <- ((pca_plot / components) | (pca_gse_plot / components_gse)) +
 
 supp_3 %>%
   ggsave(
-    filename = "figures/supp_3.tiff",
+    filename = "figures/supp_3_gsemerged.tiff",
     device = "tiff",
     dpi = 600,
     width = 140,
