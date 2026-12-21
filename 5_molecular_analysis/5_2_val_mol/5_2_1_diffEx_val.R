@@ -1,3 +1,4 @@
+
 #############################################################################
 #> Script to perform differential expression analysis on the clusters
 #> assigned to GSE patients 
@@ -52,11 +53,10 @@ library(tidyr)
 
 # Load data
 
-metadata_gse21257 <- readRDS("output_data/metadata_gse21257.RDS")
-metadata_gse33382 <- readRDS("output_data/metadata_33382.RDS")
 
-counts_data_gse21257 <- readRDS("output_data/counts_data_gse21257.RDS")
-counts_data_gse33382 <- readRDS("output_data/counts_data_gse33382.RDS")
+metadata_difex <- readRDS("output_data/metadata_gse_merged_clusters.RDS")
+counts_data_difex <- readRDS("output_data/counts_data_gse33382.RDS")
+
 
 gene_signature_gse <- scan("output_data/gene_signature_gse.csv", sep = ",", what = character()) 
 
@@ -69,29 +69,14 @@ if(dir.exists("./results/diffex_gsea_gse/")){
   dir.create("./results/diffex_gsea_gse/")
 } 
 
-# Loop to apply analysis to both datasets
 
 
-for(t in c("gse21257", "gse33382")) {
-  
-  if(t == "gse21257"){
-  
-    metadata_difex <- metadata_gse21257
-    
-    counts_data_difex <- counts_data_gse21257
-    
-  }else if(t == "gse33382"){
-    
-    metadata_difex <- metadata_gse33382
-    
-    counts_data_difex <- counts_data_gse33382
-    
-  }
   
   # 1.1 Generate column corresponding to clusters nodes, those that have 0 in one group and those with more than 0 in another
   
   col_data <- metadata_difex %>% 
     dplyr::select(geo_accession, clusters) %>% # Create only the object to use for Limma
+    mutate(clusters = factor(clusters)) %>%
     column_to_rownames("geo_accession")
   
   
@@ -120,8 +105,6 @@ for(t in c("gse21257", "gse33382")) {
   colnames(design) <- make.names(colnames(design)) 
   
   # 2.5 Fit
-  
-  fit <- lmFit(count_data, design)
   
   
   for (i in 1:ncol(design)) {
@@ -160,33 +143,38 @@ for(t in c("gse21257", "gse33382")) {
   res_sig <- res %>%
     filter(adj.P.Val < 0.05 & abs(logFC) > 1.5) # 0.1
   
+  
+  
+  # Save results
+  
   if(i == 1){
     
-    write.csv(res, paste0("./results/diffex_gsea_gse/", t, "_res_1v2_.csv"))
+    write.csv(res, "./results/diffex_gsea_gse/gse33382_res_1v2_.csv")
     
-    write.csv(res_sig, paste0("./results/diffex_gsea_gse/", t, "_res_sig_1v2_.csv"))
-  
-    }else if(i == 2){
+    write.csv(res_sig, "./results/diffex_gsea_gse/gse33382_res_sig_1v2_.csv")
     
-    write.csv(res, paste0("./results/diffex_gsea_gse/", t, "_res_3v2_.csv"))
+  }else if(i == 2){
     
-    write.csv(res_sig, paste0("./results/diffex_gsea_gse/", t, "_res_sig_3v2_.csv"))
-  
-    }else if(i == 3){
+    write.csv(res, "./results/diffex_gsea_gse/gse33382_res_3v2_.csv")
     
-    write.csv(res, paste0("./results/diffex_gsea_gse/", t, "_res_3v1_.csv"))
+    write.csv(res_sig, "./results/diffex_gsea_gse/gse33382_res_sig_3v2_.csv")
     
-    write.csv(res_sig, paste0("./results/diffex_gsea_gse/", t, "_res_sig_3v1_.csv"))
-  
-    }
-  print("difex_done")
-  source("7_isolated_functions/5_2_2_gsea_val.R")
-  
-  
+  }else if(i == 3){
+    
+    write.csv(res, "./results/diffex_gsea_gse/gse33382_res_3v1_.csv")
+    
+    write.csv(res_sig, "./results/diffex_gsea_gse/gse33382_res_sig_3v1_.csv")
+    
   }
   
+  print("difex_done")
   
-}
+  # Run GSEA
+  
+  source("7_isolated_functions/5_2_2_gsea_val_gse_merged.R")
+  
+  } # Close differential expression loop
+  
 
 rm(list = ls())
 gc()
