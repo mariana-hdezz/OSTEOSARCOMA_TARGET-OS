@@ -43,6 +43,8 @@
 ##> gene_signature_gse
 ############################################################################
 
+list.files("results/diffex_gsea_gse", pattern = "merged")
+
 library(dplyr)
 library(tibble)
 

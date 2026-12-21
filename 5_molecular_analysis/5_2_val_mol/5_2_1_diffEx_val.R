@@ -149,23 +149,23 @@ if(dir.exists("./results/diffex_gsea_gse/")){
   
   if(i == 1){
     
-    write.csv(res, "./results/diffex_gsea_gse/gse33382_res_1v2_.csv")
+    write.csv(res, "./results/diffex_gsea_gse/gsemerged_res_1v2_.csv")
     
-    write.csv(res_sig, "./results/diffex_gsea_gse/gse33382_res_sig_1v2_.csv")
+    write.csv(res_sig, "./results/diffex_gsea_gse/gsemerged_res_sig_1v2_.csv")
     
   }else if(i == 2){
     
-    write.csv(res, "./results/diffex_gsea_gse/gse33382_res_3v2_.csv")
+    write.csv(res, "./results/diffex_gsea_gse/gsemerged_res_3v2_.csv")
     
-    write.csv(res_sig, "./results/diffex_gsea_gse/gse33382_res_sig_3v2_.csv")
+    write.csv(res_sig, "./results/diffex_gsea_gse/gsemerged_res_sig_3v2_.csv")
     
   }else if(i == 3){
     
-    write.csv(res, "./results/diffex_gsea_gse/gse33382_res_3v1_.csv")
+    write.csv(res, "./results/diffex_gsea_gse/gsemerged_res_3v1_.csv")
     
-    write.csv(res_sig, "./results/diffex_gsea_gse/gse33382_res_sig_3v1_.csv")
+    write.csv(res_sig, "./results/diffex_gsea_gse/gsemerged_res_sig_3v1_.csv")
     
-  }
+  } 
   
   print("difex_done")
   
@@ -173,8 +173,7 @@ if(dir.exists("./results/diffex_gsea_gse/")){
   
   source("7_isolated_functions/5_2_2_gsea_val_gse_merged.R")
   
-  } # Close differential expression loop
+  } 
   
-
-rm(list = ls())
-gc()
+  rm(list = ls())
+  gc()

@@ -86,33 +86,38 @@ for(t in colnames(table_cluster)) { # Filtered histologic subtypes as input for 
   
   colnames(design) <- make.names(colnames(design)) 
   
+  
   # Fit
   
   fit <- lmFit(count_data, design)
   
-  
-  for (i in 1:3) { # For loop that creates the contrast matrix based on hist subtype
-    
-    if(i == 1 & t != "telangiectatic"){ # SInce telangiectatic only compares c3 vs c1 then we dont want for the 1st loop of telangiectatic to go along, for the other subtypes we do
+  for (i in 1:3) {
+    if (i == 1) {
+      if (any(table_cluster[c("1", "2"), t] < 3))
+        next
       
       print(t)
       print("1-2")
-
-      contrast.matrix <- makeContrasts(clusters1 - clusters2,
-                                       levels = design)
       
-    }else if(i == 2 & t != "telangiectatic"){ # SInce telangiectatic only compares c3 vs c1 then we dont want for the 2nd loop of telangiectatic to go along
+      contrast.matrix <- makeContrasts(clusters1 - clusters2, levels = design)
+      
+    } else if (i == 2) {
+      if (any(table_cluster[c("3", "2"), t] < 3))
+        next
+      
       print(t)
       print("3-2")
-      contrast.matrix <- makeContrasts(clusters3 - clusters2,
-                                       levels = design)
-    }else if(i == 3 | (i == 1 & t == "telangiectatic")){ # SInce telangiectatic only compares c3 vs c1 then we do want for the 1st loop of telangiectatic to go along here
+      
+      contrast.matrix <- makeContrasts(clusters3 - clusters2, levels = design)
+      
+    } else if (i == 3) {
+      if (any(table_cluster[c("3", "1"), t] < 3))
+        next
+      
       print(t)
       print("3-1")
-      contrast.matrix <- makeContrasts(clusters3 - clusters1,
-                                       levels = design)
-    }else if(i == 2 & t == "telangiectatic"){
-      break
+      
+      contrast.matrix <- makeContrasts(clusters3 - clusters1, levels = design)
     }
     
     
@@ -132,24 +137,23 @@ for(t in colnames(table_cluster)) { # Filtered histologic subtypes as input for 
     res_sig <- res %>%
       filter(adj.P.Val < 0.05 & abs(logFC) > 1.5) # 0.1
     
-    if(i == 1 & t != "telangiectatic"){ # Once again takes into account telangiectatic to not save that under the comparisons of c1 vc c2 and c2 and c3
-                                        # For the other subtypes the if runs nirmally based on the previous loop
+    if(i == 1){
       
-      write.csv(res, paste0("results/diffex_gsea_gse/", t, "_hist_strat_res_1v2_.csv"))
+      write.csv(res, paste0("results/diffex_gsea_gse/", t, "_hist_strat_res_1v2_gsemerged.csv"))
       
-      write.csv(res_sig, paste0("results/diffex_gsea_gse/", t, "_hist_strat_res_sig_1v2_.csv"))
+      write.csv(res_sig, paste0("results/diffex_gsea_gse/", t, "_hist_strat_res_sig_1v2_gsemerged.csv"))
       
-    }else if(i == 2 & t != "telangiectatic"){
+    }else if(i == 2){
       
-      write.csv(res, paste0("results/diffex_gsea_gse/", t, "_hist_strat_res_3v2_.csv"))
+      write.csv(res, paste0("results/diffex_gsea_gse/", t, "_hist_strat_res_3v2_gsemerged.csv"))
       
-      write.csv(res_sig, paste0("results/diffex_gsea_gse/", t, "_hist_strat_res_sig_3v2_.csv"))
+      write.csv(res_sig, paste0("results/diffex_gsea_gse/", t, "_hist_strat_res_sig_3v2_gsemerged.csv"))
       
-    }else if(i == 3 | (i == 1 & t == "telangiectatic")){ # Save telangiectatic comparison when due
+    }else if(i == 3){
       
-      write.csv(res, paste0("results/diffex_gsea_gse/", t, "_hist_strat_res_3v1_.csv"))
+      write.csv(res, paste0("results/diffex_gsea_gse/", t, "_hist_strat_res_3v1_gsemerged.csv"))
       
-      write.csv(res_sig, paste0("results/diffex_gsea_gse/", t, "_hist_strat_res_sig_3v1_.csv"))
+      write.csv(res_sig, paste0("results/diffex_gsea_gse/", t, "_hist_strat_res_sig_3v1_gsemerged.csv"))
       
     }
     

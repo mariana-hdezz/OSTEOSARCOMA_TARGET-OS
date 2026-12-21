@@ -88,24 +88,24 @@ gsea_go_hm <- as.data.frame(gsea_res)
 #> cluster 2 is not taken into account in this round
 #> The telangiectatic logic comparisons are for when histologic subtype is being compared to save it correctly
 
-# Save GSEA results by cluster comparison ---------------------------------
+# Save GSEA results by cluster comparison
 
 if(i == 1){
-  
-  write.csv(gsea_go_df, "results/diffex_gsea_gse/gsea_c1_vs_c2_GO_gse33382.csv")
-  
-  write.csv(gsea_go_hm, "results/diffex_gsea_gse/gsea_c1_vs_c2_hm_gse33382.csv")
-  
+
+  write.csv(gsea_go_df, "results/diffex_gsea_gse/gsea_c1_vs_c2_GO_gsemerged.csv")
+
+  write.csv(gsea_go_hm, "results/diffex_gsea_gse/gsea_c1_vs_c2_hm_gsemerged.csv")
+
 }else if(i == 2){
-  
-  write.csv(gsea_go_df, "results/diffex_gsea_gse/gsea_c3_vs_c2_GO_gse33382.csv")
-  
-  write.csv(gsea_go_hm, "results/diffex_gsea_gse/gsea_c3_vs_c2_hm_gse33382.csv")
-  
+
+  write.csv(gsea_go_df, "results/diffex_gsea_gse/gsea_c3_vs_c2_GO_gsemerged.csv")
+
+  write.csv(gsea_go_hm, "results/diffex_gsea_gse/gsea_c3_vs_c2_hm_gsemerged.csv")
+
 }else if(i == 3){
-  
-  write.csv(gsea_go_df, "results/diffex_gsea_gse/gsea_c3_vs_c1_GO_gse33382.csv")
-  
-  write.csv(gsea_go_hm, "results/diffex_gsea_gse/gsea_c3_vs_c1_hm_gse33382.csv")
-  
+
+  write.csv(gsea_go_df, "results/diffex_gsea_gse/gsea_c3_vs_c1_GO_gsemerged.csv")
+
+  write.csv(gsea_go_hm, "results/diffex_gsea_gse/gsea_c3_vs_c1_hm_gsemerged.csv")
+
 }
