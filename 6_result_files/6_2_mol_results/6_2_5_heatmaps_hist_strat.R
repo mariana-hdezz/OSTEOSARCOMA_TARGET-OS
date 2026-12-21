@@ -1,15 +1,14 @@
 #############################################################################
-#> Script to obtain the heatmaps for the gsea of GSE analysis  stratified by histologic subype
-#> 
-#> Inputs: All of the GSEA results from 4_2_4_hist_strat_diffex_gsea.R 
-#> 
-#> 
-#> Results: 
-##> Heaatmap for the GSEA comparing between all 3 clusters for both GO
-##> and Hallmark terms start by hist sub
-##> 
-##> Heatmap for the mean ranked GSEA with both GO and Hallmark terms
-##>  
+#> Script to generate GSEA heatmaps stratified by histologic subtype
+#> using GSE33382 expression data and merged GSE metadata
+#>
+#> Inputs: GSEA results from 5_2_4_hist_strat_diffex_gsea.R
+#>
+#> Results:
+##> GO and Hallmark heatmaps for eligible cluster comparisons
+##> within osteoblastic and chondroblastic subtypes
+#>
+#> Output: heatmap_hist_hm_gsemerged.RDS
 #############################################################################
 
 library(ggplot2)
@@ -26,44 +25,33 @@ source("config.R")
 
 # Load data
 
-diffex_telan <- list.files(path = "results/diffex_gsea_gse/", pattern = "^telangiectatic", full.names = TRUE)
-diffex_osteo <- list.files(path = "results/diffex_gsea_gse/", pattern = "^osteoblastic", full.names = TRUE)
-diffex_chond <- list.files(path = "results/diffex_gsea_gse/", pattern = "^chondroblastic", full.names = TRUE)
-gsea_telan <- list.files(path = "results/diffex_gsea_gse/", pattern = "telangiectatic.csv$", full.names = TRUE)
-gsea_osteo <- list.files(path = "results/diffex_gsea_gse/", pattern = "osteoblastic.csv$", full.names = TRUE)
-gsea_chond <- list.files(path = "results/diffex_gsea_gse/", pattern = "chondroblastic.csv$", full.names = TRUE)
+diffex_osteo <- list.files(path = "results/diffex_gsea_gse/",
+                           pattern = "^osteoblastic_.*gsemerged\\.csv$",
+                           full.names = TRUE)
 
-# Obtain the names of files for differential expression between clusters
+diffex_chond <- list.files(path = "results/diffex_gsea_gse/",
+                           pattern = "^chondroblastic_.*_3v2_gsemerged\\.csv$",
+                           full.names = TRUE)
 
-files_diffex <- 
-  c(
-  diffex_telan,
-  diffex_osteo,
-  diffex_chond
-)
+gsea_osteo <- list.files(path = "results/diffex_gsea_gse/",
+                         pattern = "^gsea_.*_osteoblastic\\.csv$",
+                         full.names = TRUE)
 
-files_gsea <- 
-  c(
-    gsea_telan, 
-    gsea_osteo, 
-    gsea_chond 
-  )
+gsea_chond <- list.files(path = "results/diffex_gsea_gse/",
+                         pattern = "^gsea_c3_vs_c2_.*_chondroblastic\\.csv$",
+                         full.names = TRUE)
 
-# Keep the part of the names that matter
+# Obtain file names
 
-names(files_diffex) <-  gsub("^results/diffex_gsea_gse//(.*)_\\.csv$", "\\1", files_diffex)
+files_diffex <- c(diffex_osteo, diffex_chond)
 
-names(files_gsea) <-  gsub("^results/diffex_gsea_gse//(.*)\\.csv$", "\\1", files_gsea)
+files_gsea <- c(gsea_osteo, gsea_chond)
 
-# If since in mac and windows the prebvious code did different things, this reassures the correct output
+# Keep file names without directory and extension
 
-if(substr(start = 1,stop = 3, names(files_diffex)[1]) == "res"){
-  names(files_diffex) <-  gsub("^results/diffex_gsea_gse/(.*)_\\.csv$", "\\1", files_diffex)
-  
-  names(files_gsea) <-  gsub("^results/diffex_gsea_gse/(.*)\\.csv$", "\\1", files_gsea)
-}else{
-  "Already processed"
-}
+names(files_diffex) <- tools::file_path_sans_ext(basename(files_diffex))
+
+names(files_gsea) <- tools::file_path_sans_ext(basename(files_gsea))
 
 
 # Read the differential expression files
@@ -101,10 +89,6 @@ for (i in seq_along(gsea)){
 
 # Create dataframe with points of interest
 
-c3vc1_telangiectatic <-
-  data.frame(path = gsea_c3_vs_c1_GO_telangiectatic$Description,
-             c3vc1_telangiectatic = gsea_c3_vs_c1_GO_telangiectatic$NES)
-
 c1vc2_osteoblastic <-
   data.frame(path = gsea_c1_vs_c2_GO_osteoblastic$Description,
              c1vc2_osteoblastic = gsea_c1_vs_c2_GO_osteoblastic$NES)
@@ -117,32 +101,26 @@ c3vc2_osteoblastic <-
   data.frame(path = gsea_c3_vs_c2_GO_osteoblastic$Description,
              c3vc2_osteoblastic = gsea_c3_vs_c2_GO_osteoblastic$NES)
 
-c1vc2_chondroblastic <-
-  data.frame(path = gsea_c1_vs_c2_GO_chondroblastic$Description,
-             c1vc2_chondroblastic = gsea_c1_vs_c2_GO_chondroblastic$NES)
-
-c3vc1_chondroblastic <-
-  data.frame(path = gsea_c3_vs_c1_GO_chondroblastic$Description,
-             c3vc1_chondroblastic = gsea_c3_vs_c1_GO_chondroblastic$NES)
-
 c3vc2_chondroblastic <-
   data.frame(path = gsea_c3_vs_c2_GO_chondroblastic$Description,
              c3vc2_chondroblastic = gsea_c3_vs_c2_GO_chondroblastic$NES)
 
 
-object_name <- c("c1vc2_osteoblastic", "c3vc1_osteoblastic", "c3vc2_osteoblastic", "c1vc2_chondroblastic", "c3vc1_chondroblastic", "c3vc2_chondroblastic")
+object_name <- c(
+  "c1vc2_osteoblastic",
+  "c3vc1_osteoblastic",
+  "c3vc2_osteoblastic",
+  "c3vc2_chondroblastic"
+)
 
-merge1 <- c3vc1_telangiectatic
+merge1 <- c1vc2_osteoblastic
 
 # For loop to merge results
-#> Initoially starts with merg1 being just one objetc
 
-for (i in seq_along(object_name)) {
+for (i in seq_along(object_name)[-1]) {
+  obj <- get(object_name[i])
   
-  obj <- get(object_name[i]) # Extract the next dataframe
-  
-  merge1 <- merge(merge1, obj, by = "path", all = TRUE) # Merge new dataframe with previous modified iteration
-  
+  merge1 <- merge(merge1, obj, by = "path", all = TRUE)
   
 }
 
@@ -169,10 +147,10 @@ tree_top_go <- ggtree(col_go, hang = -1) +
   scale_y_reverse(expand = c(0, 0))
 
 
-heat_obj_hist <- merge1 %>% 
+heat_obj_hist <- merge1 %>%
   pivot_longer(
-    cols = c("c3vc1_telangiectatic", all_of(object_name)),
-    names_to = "comparison", 
+    cols = all_of(object_name),
+    names_to = "comparison",
     values_to = "NES"
   )
 
@@ -190,13 +168,7 @@ heatmap_hist%>%
   insert_top(tree_top_go, height = 0.1)
 
 
-
-
-
-
-c3_vs_c1_hm_telangiectatic <-
-  data.frame(path = gsea_c3_vs_c1_hm_telangiectatic$Description,
-             c3_vs_c1_hm_telangiectatic = gsea_c3_vs_c1_hm_telangiectatic$NES)
+# Hallmark results
 
 c1_vs_c2_hm_osteoblastic <-
   data.frame(path = gsea_c1_vs_c2_hm_osteoblastic$Description,
@@ -210,31 +182,24 @@ c3_vs_c2_hm_osteoblastic <-
   data.frame(path = gsea_c3_vs_c2_hm_osteoblastic$Description,
              c3_vs_c2_hm_osteoblastic = gsea_c3_vs_c2_hm_osteoblastic$NES)
 
-c1_vs_c2_hm_chondroblastic <-
-  data.frame(path = gsea_c1_vs_c2_hm_chondroblastic$Description,
-             c1_vs_c2_hm_chondroblastic = gsea_c1_vs_c2_hm_chondroblastic$NES)
-
-c3_vs_c1_hm_chondroblastic <-
-  data.frame(path = gsea_c3_vs_c1_hm_chondroblastic$Description,
-             c3_vs_c1_hm_chondroblastic = gsea_c3_vs_c1_hm_chondroblastic$NES)
-
 c3_vs_c2_hm_chondroblastic <-
   data.frame(path = gsea_c3_vs_c2_hm_chondroblastic$Description,
              c3_vs_c2_hm_chondroblastic = gsea_c3_vs_c2_hm_chondroblastic$NES)
 
 
+object_name2 <- c(
+  "c1_vs_c2_hm_osteoblastic",
+  "c3_vs_c1_hm_osteoblastic",
+  "c3_vs_c2_hm_osteoblastic",
+  "c3_vs_c2_hm_chondroblastic"
+)
 
+merge2 <- c1_vs_c2_hm_osteoblastic
 
-object_name2 <- c("c1_vs_c2_hm_osteoblastic", "c3_vs_c1_hm_osteoblastic", "c3_vs_c2_hm_osteoblastic", "c1_vs_c2_hm_chondroblastic", "c3_vs_c1_hm_chondroblastic", "c3_vs_c2_hm_chondroblastic")
-
-merge2 <- c3_vs_c1_hm_telangiectatic
-
-for (i in seq_along(object_name2)) {
-  
+for (i in seq_along(object_name2)[-1]) {
   obj <- get(object_name2[i])
   
   merge2 <- merge(merge2, obj, by = "path", all = TRUE)
-  
   
 }
 
@@ -261,10 +226,10 @@ tree_top_go <- ggtree(col_go, hang = -1) +
   scale_y_reverse(expand = c(0, 0))
 
 
-heat_obj_hist <- merge2 %>% 
+heat_obj_hist <- merge2 %>%
   pivot_longer(
-    cols = c("c3_vs_c1_hm_telangiectatic", all_of(object_name2)),
-    names_to = "comparison", 
+    cols = all_of(object_name2),
+    names_to = "comparison",
     values_to = "NES"
   )
 
@@ -286,12 +251,9 @@ heatmap_hist <-
     midpoint = 0) +
   scale_x_discrete(
     labels = c(
-      "c3_vs_c1_hm_telangiectatic" = "C3 vs C1 Telangiectatic",
-      "c1_vs_c2_hm_osteoblastic"   = "C1 vs C2 Osteoblastic"  ,
-      "c3_vs_c1_hm_osteoblastic"   = "C3 vs C1 Osteoblastic"  ,
-      "c3_vs_c2_hm_osteoblastic"   = "C3 vs C2 Osteoblastic"  ,
-      "c1_vs_c2_hm_chondroblastic" = "C1 vs C2 Chondroblastic",
-      "c3_vs_c1_hm_chondroblastic" = "C3 vs C1 Chondroblastic",
+      "c1_vs_c2_hm_osteoblastic"   = "C1 vs C2 Osteoblastic",
+      "c3_vs_c1_hm_osteoblastic"   = "C3 vs C1 Osteoblastic",
+      "c3_vs_c2_hm_osteoblastic"   = "C3 vs C2 Osteoblastic",
       "c3_vs_c2_hm_chondroblastic" = "C3 vs C2 Chondroblastic"
     )) +
   legend + 
@@ -308,7 +270,7 @@ heatmap_hist_hm <-
   insert_top(tree_top_go, height = 0.1)
 
 
-saveRDS(heatmap_hist_hm, "results/mul_hm/heatmap_hist_hm.RDS")
+saveRDS(heatmap_hist_hm, "results/mul_hm/heatmap_hist_hm_gsemerged.RDS")
 
 
 rm(list = ls())
