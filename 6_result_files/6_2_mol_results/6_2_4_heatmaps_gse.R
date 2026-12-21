@@ -29,18 +29,14 @@ source("config.R")
 
 ## Diff expr gsea
 
-gsea_c1_vs_c2_GO_gse21257 <- read.csv("results/diffex_gsea_gse/gsea_c1_vs_c2_GO_gse21257.csv", row.names = 1)
-gsea_c1_vs_c2_GO_gse33382 <- read.csv("results/diffex_gsea_gse/gsea_c1_vs_c2_GO_gse33382.csv", row.names = 1)
-gsea_c1_vs_c2_hm_gse21257 <- read.csv("results/diffex_gsea_gse/gsea_c1_vs_c2_hm_gse21257.csv", row.names = 1)
-gsea_c1_vs_c2_hm_gse33382 <- read.csv("results/diffex_gsea_gse/gsea_c1_vs_c2_hm_gse33382.csv", row.names = 1)
-gsea_c3_vs_c2_GO_gse21257 <- read.csv("results/diffex_gsea_gse/gsea_c3_vs_c2_GO_gse21257.csv", row.names = 1)
-gsea_c3_vs_c2_GO_gse33382 <- read.csv("results/diffex_gsea_gse/gsea_c3_vs_c2_GO_gse33382.csv", row.names = 1)
-gsea_c3_vs_c2_hm_gse21257 <- read.csv("results/diffex_gsea_gse/gsea_c3_vs_c2_hm_gse21257.csv", row.names = 1)
-gsea_c3_vs_c2_hm_gse33382 <- read.csv("results/diffex_gsea_gse/gsea_c3_vs_c2_hm_gse33382.csv", row.names = 1)
-gsea_c3_vs_c1_GO_gse33382 <- read.csv("results/diffex_gsea_gse/gsea_c3_vs_c1_GO_gse33382.csv", row.names = 1)
-gsea_c3_vs_c1_hm_gse33382 <- read.csv("results/diffex_gsea_gse/gsea_c3_vs_c1_hm_gse33382.csv", row.names = 1)
-gsea_c3_vs_c1_GO_gse21257 <- read.csv("results/diffex_gsea_gse/gsea_c3_vs_c1_GO_gse21257.csv", row.names = 1)
-gsea_c3_vs_c1_hm_gse21257 <- read.csv("results/diffex_gsea_gse/gsea_c3_vs_c1_hm_gse21257.csv", row.names = 1)
+gsea_c1_vs_c2_GO_gsemerged <- read.csv("results/diffex_gsea_gse/gsea_c1_vs_c2_GO_gsemerged.csv", row.names = 1)
+gsea_c1_vs_c2_hm_gsemerged <- read.csv("results/diffex_gsea_gse/gsea_c1_vs_c2_hm_gsemerged.csv", row.names = 1)
+
+gsea_c3_vs_c2_GO_gsemerged <- read.csv("results/diffex_gsea_gse/gsea_c3_vs_c2_GO_gsemerged.csv", row.names = 1)
+gsea_c3_vs_c2_hm_gsemerged <- read.csv("results/diffex_gsea_gse/gsea_c3_vs_c2_hm_gsemerged.csv", row.names = 1)
+
+gsea_c3_vs_c1_GO_gsemerged <- read.csv("results/diffex_gsea_gse/gsea_c3_vs_c1_GO_gsemerged.csv", row.names = 1)
+gsea_c3_vs_c1_hm_gsemerged <- read.csv("results/diffex_gsea_gse/gsea_c3_vs_c1_hm_gsemerged.csv", row.names = 1)
 
 
 ## Mean ranked gsea
@@ -64,51 +60,25 @@ c3_cent_hallmark_gse <- read.csv("./results/diffex_gsea_gse/c3_cent_gsemerged_ha
 
 heatmap_names <- list()
 
-#> How the loop works:
-#> 
-#> for e in (names of validation dataset): thus the first run will correspond to the objects of 
-#> gse21257 and the second to objects corresponding to gse33382
-#> 
-#> If statement: here it evaluates which of the gse sets is being analyzed
-#> (first gse21257 and then gse33382) and assigns the set sepcfic object to
-#> a generall object that will be used in the rest of the script
-#> 
-#> So for example in the first run c3_vs_c2_GO will correspond to gsea_c3_vs_c2_GO_gse21257
-#> and in the second run c3_vs_c2_GO will correpsond to gsea_c3_vs_c2_GO_gse33382 but
-#> 
-#> The next section is justthe preparing of the heatmaps for both GO and
-#> hallmark terms
-#> 
-#> Finally the name of the object is created pasting the name of the cohort 
-#> and the gsea term utilized (go or hm), the name is added to the list of names 
-#> for future visualization and the heatmap object is assigned to the name
+#> The loop generates GO and Hallmark heatmaps using GSE33382
+#> expression data and merged metadata from GSE33382 and GSE21257.
+#>
+#> Heatmap objects are named using the gsemerged identifier
+#> for subsequent visualization.
 
-for (e in c("gse21257", "gse33382")) {
+for (e in "gsemerged") {
+  
+  c3_vs_c2_GO <- gsea_c3_vs_c2_GO_gsemerged
+  c1_vs_c2_GO <- gsea_c1_vs_c2_GO_gsemerged
+  c3_vs_c1_GO <- gsea_c3_vs_c1_GO_gsemerged
+  
+  c3_vs_c2_hallmark <- gsea_c3_vs_c2_hm_gsemerged
+  c1_vs_c2_hallmark <- gsea_c1_vs_c2_hm_gsemerged
+  c3_vs_c1_hallmark <- gsea_c3_vs_c1_hm_gsemerged
   
   
-  if(e == "gse21257"){
-    
-    c3_vs_c2_GO <- gsea_c3_vs_c2_GO_gse21257
-    c1_vs_c2_GO <- gsea_c1_vs_c2_GO_gse21257
-    c3_vs_c1_GO <- gsea_c3_vs_c1_GO_gse21257
-    c3_vs_c2_hallmark <- gsea_c3_vs_c2_hm_gse21257
-    c1_vs_c2_hallmark <- gsea_c1_vs_c2_hm_gse21257
-    c3_vs_c1_hallmark <- gsea_c3_vs_c1_hm_gse21257
-    
-  }else{
-    
-    c3_vs_c2_GO <- gsea_c3_vs_c2_GO_gse33382
-    c1_vs_c2_GO <- gsea_c1_vs_c2_GO_gse33382
-    c3_vs_c1_GO <- gsea_c3_vs_c1_GO_gse33382
-    c3_vs_c2_hallmark <- gsea_c3_vs_c2_hm_gse33382
-    c1_vs_c2_hallmark <- gsea_c1_vs_c2_hm_gse33382
-    c3_vs_c1_hallmark <- gsea_c3_vs_c1_hm_gse33382
-    
-  }
-  
-  
-  c3_vs_c2_GO <- data.frame(row.names = c3_vs_c2_GO$Description, # GO cluster 3 vs cluster 2
-                            c3_vs_c2  = c3_vs_c2_GO$NES)
+  c3_vs_c2_GO <- data.frame(row.names = c3_vs_c2_GO$Description,
+                            c3_vs_c2 = c3_vs_c2_GO$NES)
   
   
   c3_vs_c2_hallmark <- data.frame(row.names = c3_vs_c2_hallmark$Description, # hallmarks cluster 3 vs cluster 2
@@ -286,8 +256,7 @@ for (e in c("gse21257", "gse33382")) {
     insert_top(tree_top_gse_hallmark, height = 0.1)
   
   
-  # Create names: example in the first run e = gse21257 so name_plot_go will be
-  # gse21257_plot_gse_go
+  # Create heatmap object names using the gsemerged identifier
   
   name_plot_go <- paste0(e, "_plot_gse_go")
   
@@ -309,10 +278,8 @@ for (e in c("gse21257", "gse33382")) {
 
 heatmap_names
 
-gse21257_plot_gse_go
-gse21257_plot_gse_hm
-gse33382_plot_gse_go
-gse33382_plot_gse_hm
+gsemerged_plot_gse_go
+gsemerged_plot_gse_hm
 
 
 
@@ -356,7 +323,7 @@ mean_heatmap_gsea <- gsea_GO_mat_mean %>%
   geom_tile(color = "white", lwd = 0.5, linetype = 1) + 
   scale_x_discrete(expand = c(0, 0), labels = c("c1" = "C1", "c3" = "C3", "c2" = "C2")) +  
   scale_y_discrete(expand = c(0, 0)) +  
-  labs(x = "Clusters", y = "Pathway", fill = "NES", title = "GSEA GO means GSE21257 and GSE33382") +
+  labs(x = "Clusters", y = "Pathway", fill = "NES", title = "GSEA GO means - gse merged validation cohort") +
   scale_fill_gradient2(
     low = fill_col["low"], 
     mid = fill_col["mid"], 
@@ -423,7 +390,7 @@ mean_heatmap_gsea_hm <- mean_gsea_hallmark_mat %>%
   geom_tile(color = "white", lwd = 0.5, linetype = 1) + 
   scale_x_discrete(expand = c(0, 0), labels = c("c1" = "C1", "c3" = "C3", "c2" = "C2")) +  
   scale_y_discrete(expand = c(0, 0)) +  
-  labs(x = "Clusters", y = "Pathway", fill = "NES", title = "GSEA Hallmark means merged GSE21257 and GSE33382") + 
+  labs(x = "Clusters", y = "Pathway", fill = "NES", title = "GSEA Hallmark means - gse merged validation cohort") + 
   scale_fill_gradient2(
     low = fill_col["low"], 
     mid = fill_col["mid"], 
@@ -451,12 +418,10 @@ mean_heatmap_gsea_hm_gse <-
   insert_right(mean_tree_right_hm, width = 0.1) %>% 
   insert_top(mean_tree_top_hm, height = 0.1)
 
-saveRDS(mean_heatmap_gsea_hm_gse   , "results/mul_hm/mean_heatmap_gsea_hm_gse.RDS")
-saveRDS(mean_heatmap_gsea_gse      , "results/mul_hm/mean_heatmap_gsea_gse.RDS")
-saveRDS(gse21257_plot_gse_go       , "results/mul_hm/gse21257_plot_gse_go.RDS")
-saveRDS(gse21257_plot_gse_hm       , "results/mul_hm/gse21257_plot_gse_hm.RDS")
-saveRDS(gse33382_plot_gse_go       , "results/mul_hm/gse33382_plot_gse_go.RDS")
-saveRDS(gse33382_plot_gse_hm       , "results/mul_hm/gse33382_plot_gse_hm.RDS")
+saveRDS(mean_heatmap_gsea_hm_gse, "results/mul_hm/mean_heatmap_gsea_hm_gsemerged.RDS")
+saveRDS(mean_heatmap_gsea_gse, "results/mul_hm/mean_heatmap_gsea_gsemerged.RDS")
+saveRDS(gsemerged_plot_gse_go, "results/mul_hm/gsemerged_plot_gse_go.RDS")
+saveRDS(gsemerged_plot_gse_hm, "results/mul_hm/gsemerged_plot_gse_hm.RDS")
 
 
 rm(list = ls())
