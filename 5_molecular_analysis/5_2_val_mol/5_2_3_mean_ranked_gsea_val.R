@@ -1,7 +1,7 @@
 #############################################################################
-#> Script to perform differential expression analysis on batch corrected
-#> GSE patients utilizing the means of each gene in each cluster. Same as
-#> done on 3_3_GSEA_means.R
+#> Script to perform GSEA on GSE33382 gene expression data using
+#> merged metadata from GSE33382 and GSE21257, utilizing the means
+#> of each gene in each cluster. Same as done on 3_3_GSEA_means.R.
 #> 
 #> Steps: 
 ##> Calculate mean of each gene of the patients in each cluster (similar to
@@ -10,7 +10,7 @@
 ##> GSEA on ranked list
 #> 
 #>  
-#> Inputs: metadata_gse33382_for_merge, metadata_gse21257_for_merge, counts_merged
+#> Inputs: metadata_gse_merged_clusters, counts_data_gse33382
 #> 
 #> Outputs: No outputs used in further analsis
 #> 
@@ -36,20 +36,14 @@ library(msigdbr)
 # Load data
 
 
-metadata_gse33382_for_merge <- readRDS("output_data/metadata_gse33382_for_merge.RDS")
-metadata_gse21257_for_merge <- readRDS("output_data/metadata_gse21257_for_merge.RDS")
+metadata_merged <- readRDS("output_data/metadata_gse_merged_clusters.RDS")
 
-counts_merged <- readRDS("output_data/counts_batch.RDS")
-
-gene_signature_gse <- scan("output_data/gene_signature_gse.csv", sep = ",", what = character())
-
-metadata_merged <- bind_rows(metadata_gse33382_for_merge,
-                             metadata_gse21257_for_merge)
+counts_gse_merged <-readRDS("output_data/counts_data_gse33382.RDS")
 
 
 # Scale counts
 
-scaled_counts <- scale(t(counts_merged)[metadata_merged$geo_accession, ])
+scaled_counts <- scale(t(counts_gse_merged)[metadata_merged$geo_accession, ])
 
 scaled_counts_df <- as.data.frame(scaled_counts)
 
