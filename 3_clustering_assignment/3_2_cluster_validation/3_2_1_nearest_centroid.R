@@ -1,15 +1,15 @@
 
 #############################################################################
-#> Nearest centroid calculation and assigning clusters to the test method
-#> 
-#> Inputs: counts_data_gse21257, counts_data_gse33382, counts_data_gse39055,
-#> metadata_gse21257, metadata_33382, metadata_gse39055, vst_counts, metadata_os,
+#> Nearest centroid classification and cluster assignment to validation sets
+#>
+#> Inputs: counts_data_gse33382, counts_data_gse39055,
+#> metadata_gse_matched, metadata_gse39055, vst_counts, metadata_os,
 #> gene_signature, gene_signature_gse
-#> 
-#> Outputs: Overwrite metadata_gse21257, metadata_33382, metadata_gse39055
-#> to contain clusters. Creates metadata_gse33382_for_merge and metadata_gse21257_for_merge
-#> where it contains the objects for limma diff ex metadata
-#> 
+#>
+#> Outputs:
+#> metadata_gse_merged_clusters.RDS
+#> metadata_gse39055_clusters.RDS
+#>
 #############################################################################
 
 library(dplyr)
@@ -64,8 +64,8 @@ dictionary_genes <-
 
 # Data for validation sets
 
-metadata_gse_merged <- read_rds("output_data/metadata_gse_matched.RDS")
-counts_data_gse33382 <- read_rds("output_data/counts_data_gse33382.RDS")
+metadata_gse_merged <- readRDS("output_data/metadata_gse_matched.RDS")
+counts_data_gse33382 <- readRDS("output_data/counts_data_gse33382.RDS")
 
 counts_data_gse39055 <- readRDS("output_data/counts_data_gse39055.RDS")
 metadata_gse39055 <- readRDS("output_data/metadata_gse39055.RDS")
@@ -87,7 +87,7 @@ counts_data_list <- c("counts_data_gse33382", "counts_data_gse39055")
 metadata_list <- c("metadata_gse_merged", "metadata_gse39055")
 
 
-for (t in 1:3) {
+for (t in seq_along(counts_data_list)) {
 
   # Load needed objects (counts_data_test_centr, metadata_centroids, gene_signature, gene_signature_gse)
   
@@ -186,24 +186,18 @@ for (t in 1:3) {
   print(metadata_list[t])
 }
 
-metadata_gse33382_for_merge <- 
-  metadata_33382 %>% 
-  dplyr::select(geo_accession,
-                cohort, 
-                hist_sub,
-                clusters)
+# Verify cluster assignments
 
-metadata_gse21257_for_merge <- 
-  metadata_gse21257 %>% 
-  dplyr::select(geo_accession,
-                cohort, 
-                hist_sub,
-                clusters)
+table(metadata_gse_merged$clusters, useNA = "ifany")
+table(metadata_gse39055$clusters, useNA = "ifany")
 
-saveRDS(metadata_gse21257, "output_data/metadata_gse21257.RDS")
-saveRDS(metadata_33382, "output_data/metadata_33382.RDS")
-saveRDS(metadata_gse39055, "output_data/metadata_gse39055.RDS")
-saveRDS(metadata_gse33382_for_merge, "output_data/metadata_gse33382_for_merge.RDS")
-saveRDS(metadata_gse21257_for_merge, "output_data/metadata_gse21257_for_merge.RDS")
+nrow(metadata_gse_merged)
+
+
+
+# Save metadata with assigned clusters
+
+saveRDS(metadata_gse_merged, "output_data/metadata_gse_merged_clusters.RDS")
+saveRDS(metadata_gse39055, "output_data/metadata_gse39055_clusters.RDS")
 
 rm(list = ls())
