@@ -1,12 +1,12 @@
 #############################################################################
-#> Script that perforrms differential expression stratified by histologic subtypes
+#> Script to perform differential expression and GSEA stratified by histologic subtypes 
 #> 
 #> Steps: 
 ##> 
 #>  
-#> Inputs: metadata_gse33382_for_merge, metadata_gse21257_for_merge, counts_merged
-#> 
-#> Outputs: No outputs used in further analsis
+#> Inputs: metadata_gse_merged_clusters, counts_data_gse33382
+#>
+#> Outputs: No outputs used in further analysis
 #> 
 #> Results: 
 ##> Objects with GSEA results:
@@ -32,23 +32,17 @@ library(msigdbr)
 
 # Load data
 
-metadata_gse33382_for_merge <- readRDS("output_data/metadata_gse33382_for_merge.RDS")
-metadata_gse21257_for_merge <- readRDS("output_data/metadata_gse21257_for_merge.RDS")
-counts_merged <- readRDS("output_data/counts_merged.RDS")
-gene_signature_gse <- scan("output_data/gene_signature_gse.csv", sep = ",", what = character())
+metadata_merged <- readRDS("output_data/metadata_gse_merged_clusters.RDS")
+counts_gse33382 <- readRDS("output_data/counts_data_gse33382.RDS")
 
-# Merge metadata
-
-metadata_merged <- bind_rows(metadata_gse33382_for_merge,
-                             metadata_gse21257_for_merge)
 
 # Create table
 
-table_cluster <- (table(metadata_merged$clusters, metadata_merged$hist_sub))
+table_cluster <- table(metadata_merged$clusters, metadata_merged$hist_sub_com)
 
-# Filter histologic subtypes that hace at least 3 patietns in at least 2 clusters
+# Filter histologic subtypes that have at least 3 patients in at least 2 clusters
 
-table_cluster <- table_cluster[, colSums(table_cluster >= 3) >= 2]
+table_cluster <- table_cluster[, colSums(table_cluster >= 3) >= 2, drop = FALSE]
 
 # For loop
 
@@ -59,32 +53,34 @@ for(t in colnames(table_cluster)) { # Filtered histologic subtypes as input for 
   
   metadata_merged_hist_sub <- metadata_merged %>%  # Keep histologic subtype selected for that loop
     filter(
-      hist_sub == as.character(t)
+      hist_sub_com == as.character(t)
     )
   
 
   col_data <- metadata_merged_hist_sub %>% 
     column_to_rownames("geo_accession")
   
-  counts_data_difex <- counts_merged
+  counts_data_difex <- counts_gse33382
   
   
   # Differential expression -----------------------------------------------
   
   # Data counts 
   
-  count_data <- counts_data_difex[colnames(counts_data_difex) %in% rownames(col_data)]
+  count_data <- counts_data_difex[, colnames(counts_data_difex) %in% rownames(col_data)]
   
-  # Making shure they are in the same order
+  # Making sure they are in the same order
   
-  count_data <- count_data[match(rownames(col_data), colnames(count_data))]
+  count_data <- count_data[, match(rownames(col_data), colnames(count_data))]
   
   all(colnames(count_data) == rownames(col_data))
   
   
-  # Design based on clusters adjusting by cohort batch effect
+  # Design based on clusters 
   
-  design <- model.matrix(~ 0  + clusters + cohort, data = col_data)
+  col_data$clusters <- factor(col_data$clusters)
+  
+  design <- model.matrix(~ 0 + clusters, data = col_data)
   
   # Asign make.names objects as colnames
   
@@ -95,7 +91,7 @@ for(t in colnames(table_cluster)) { # Filtered histologic subtypes as input for 
   fit <- lmFit(count_data, design)
   
   
-  for (i in (1:(ncol(design)-1))) { # For loop that creates the contrast matrix based on hist subtype
+  for (i in 1:3) { # For loop that creates the contrast matrix based on hist subtype
     
     if(i == 1 & t != "telangiectatic"){ # SInce telangiectatic only compares c3 vs c1 then we dont want for the 1st loop of telangiectatic to go along, for the other subtypes we do
       
@@ -118,6 +114,8 @@ for(t in colnames(table_cluster)) { # Filtered histologic subtypes as input for 
     }else if(i == 2 & t == "telangiectatic"){
       break
     }
+    
+    
     
     
     # Fit based on contrasts
