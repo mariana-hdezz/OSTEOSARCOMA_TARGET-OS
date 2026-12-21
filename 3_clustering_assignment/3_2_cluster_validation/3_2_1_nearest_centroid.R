@@ -64,11 +64,10 @@ dictionary_genes <-
 
 # Data for validation sets
 
-counts_data_gse21257 <- readRDS("output_data/counts_data_gse21257.RDS")
-counts_data_gse33382 <- readRDS("output_data/counts_data_gse33382.RDS")
+metadata_gse_merged <- read_rds("output_data/metadata_gse_matched.RDS")
+counts_data_gse33382 <- read_rds("output_data/counts_data_gse33382.RDS")
+
 counts_data_gse39055 <- readRDS("output_data/counts_data_gse39055.RDS")
-metadata_gse21257 <- readRDS("output_data/metadata_gse21257.RDS")
-metadata_33382 <- readRDS("output_data/metadata_33382.RDS")
 metadata_gse39055 <- readRDS("output_data/metadata_gse39055.RDS")
 
 # Data for training sets
@@ -83,9 +82,9 @@ gene_signature_gse <- scan("output_data/gene_signature_gse.csv", sep = ",", what
 
 # The names of the objects to analyse
 
-counts_data_list <- c("counts_data_gse21257", "counts_data_gse33382", "counts_data_gse39055")
+counts_data_list <- c("counts_data_gse33382", "counts_data_gse39055")
 
-metadata_list <- c("metadata_gse21257", "metadata_33382", "metadata_gse39055")
+metadata_list <- c("metadata_gse_merged", "metadata_gse39055")
 
 
 for (t in 1:3) {
