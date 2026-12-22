@@ -62,6 +62,8 @@ metadata_os %>%
 
 metadata_os$clusters <- relevel(factor(metadata_os$clusters), 3)
 
+col_scheme_km <- col_scheme[c(3, 1, 2)] # Match cluster colors to factor levels for survival plots
+
 cox <- survival::coxph(
   Surv(metadata_os$survival_time, metadata_os$survival_stat) ~ clusters,
   metadata_os %>% mutate(clusters = factor(clusters))
@@ -78,24 +80,26 @@ surv_plot <- survminer::ggsurvplot(
   data = metadata_os,
   pval = TRUE,
   risk.table = TRUE,
-  pval.size = p_size,
+  pval.size = 3,
   pval.coord = p_coord,
+  legend.labs = c("C3", "C1", "C2"),
+  font.legend = 8,
+  
   xlim = c(0, 200),
   break.time.by = 50,
-  font.legend = text_size - 1,
-  ggtheme = theme_classic(base_size = base_size),
-
   
-  linewidth = line_width,
+  ggtheme = theme_classic(base_size = 9),
+  tables.theme = theme_classic(base_size = 8),
+  risk.table.fontsize = 3,
+  
+  size = 0.7,
+  palette = col_scheme_km
+)
 
-  palette = col_scheme,
-) 
-
-surv_plot$plot <- surv_plot$plot + 
+surv_plot$plot <- surv_plot$plot +
   ph_coord(pha) +
-  labs(title = "TARGET-OS",
-       y = "Survival")
-
+  labs(title = "TARGET-OS: Overall survival", y = "Survival probability") +
+  theme(plot.title = element_text(size = 10, face = "bold", hjust = 0.5))
   
 
 
@@ -123,25 +127,26 @@ surv_plot_rec <- survminer::ggsurvplot(
   data = metadata_os,
   pval = TRUE,
   risk.table = TRUE,
-  pval.size = p_size,
+  pval.size = 3,
   pval.coord = p_coord,
+  legend = "none",
+  legend.labs = c("C3", "C1", "C2"),
   
   xlim = c(0, 200),
   break.time.by = 50,
-  font.legend = text_size,
-  legend = "none",
   
-  ggtheme = theme_classic(base_size = base_size),
+  ggtheme = theme_classic(base_size = 9),
+  tables.theme = theme_classic(base_size = 8),
+  risk.table.fontsize = 3,
   
-  
-  linewidth = line_width,
-  
-  palette = col_scheme,
+  size = 0.7,
+  palette = col_scheme_km
 )
 
-surv_plot_rec$plot <- surv_plot_rec$plot + 
+surv_plot_rec$plot <- surv_plot_rec$plot +
   ph_coord(pha_rec) +
-  labs(y = "Recurrence")
+  labs(title = "TARGET-OS: Recurrence-free survival", y = "Survival probability") +
+  theme(plot.title = element_text(size = 10, face = "bold", hjust = 0.5))
 
 
 # Huvos chi squared -------------------------------------------------------
@@ -155,11 +160,28 @@ huvos_meta_plot <-
   huvos_meta %>% 
   group_by(clusters) %>% 
   dplyr::count(huvos_bin) %>% 
-  ggplot(aes(x = clusters, y = huvos_bin, fill = n))+
-    geom_tile(color = "white", lwd = 0.5, linetype = 1) + 
-    scale_fill_distiller(palette = "Spectral", direction = -1) + 
-    theme_classic(base_size = 30) +
-    labs(x = "Clusters", y = "Huvos grade", fill = "Freq", title = "Proportion of patients with each Huvos grade for each cluster")
+  ungroup() %>%
+  tidyr::complete(clusters, huvos_bin, fill = list(n = 0)) %>%
+  ggplot(aes(x = clusters, y = huvos_bin, fill = n)) +
+  geom_tile(color = "white", lwd = 0.5, linetype = 1) +
+  scale_fill_gradientn(
+    colours = unname(fill_col[c("low", "mid", "high")]),
+    limits = c(0, NA),
+    breaks = seq(0, 10, 2)
+  ) +
+  theme_classic(base_size = 9) +
+  theme(
+    plot.title = element_text(size = 10, face = "bold", hjust = 0.5),
+    axis.text = element_text(size = 8, color = "black"),
+    legend.title = element_text(size = 8),
+    legend.text = element_text(size = 8)
+  ) +
+  labs(
+    x = "Clusters",
+    y = "Huvos response",
+    fill = "Patients",
+    title = "TARGET-OS: Huvos response"
+  )
 
 if(dir.exists("./results/clinical_res/")){
   "Directory already exists"
