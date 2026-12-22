@@ -1,20 +1,23 @@
 #############################################################################
-#> Script for clinical analysis in GSE clusters
-#> 
-#> Results saved:------------------------------------------------------------------ 
-#> 
-##> Plots:------------------------------------------------------------------ 
-###> surv_plot_gse21257: Kaplan Meier curve with survival as outcome for gse21257
-###> surv_plot_gse21257_rec: Kaplan Meier curve with recurrence as outcome
-###> heat_hist: heatmap for histologic subtypes across clusters
-###> heat_huvos: huvos grade across clusters
-#
-##> Statistics:-------------------------------------------------------------
-###> cox_gse21257:  cox analysis of survival as outcome
-###> cox_gse21257_rec: Cox analysis of recurrence as outcome
-###> hist_chi_sqr: chi squared test comparing hist subtypes across clusters
-###> huvos_val_chsq: chi squared test comparing binary huvos response across clusters
-#
+#> Script for clinical analysis of clusters in the merged GSE validation cohort
+#>
+#> Cluster assignments based on GSE33382 expression data
+#> Survival and recurrence data available for patients matched to GSE21257
+#>
+#> Results saved:-------------------------------------------------------------
+#>
+##> Plots:
+###> surv_plot_gsemerged: Kaplan Meier curve for overall survival
+###> surv_plot_gsemerged_rec: Kaplan Meier curve for recurrence-free survival
+###> heat_hist: Heatmap of histologic subtypes across clusters
+###> heat_huvos: Heatmap of Huvos grades across clusters
+#>
+##> Statistics:
+###> cox_gsemerged: Cox analysis of overall survival
+###> cox_gsemerged_rec: Cox analysis of recurrence
+###> hist_chi_sqr: Chi squared test comparing histologic subtypes across clusters
+###> huvos_val_chsq: Chi squared test comparing binary Huvos response across clusters
+#>
 #############################################################################
 
 # Libraries
@@ -23,125 +26,137 @@ library(patchwork)
 library(ggplot2)
 library(tidyr)
 library(ggtree)
+library(dplyr)
+library(survival)
 library(aplot)
 
 source("config.R")
 
 # Load data
 
-metadata_gse21257 <- readRDS("output_data/metadata_gse21257.RDS")
-metadata_33382 <- readRDS("output_data/metadata_33382.RDS")
-counts_data_gse21257 <- readRDS("output_data/counts_data_gse21257.RDS")
+metadata_gsemerged <- readRDS("output_data/metadata_gse_merged_clusters.RDS")
 counts_data_gse33382 <- readRDS("output_data/counts_data_gse33382.RDS")
 
-# Assure clusters are a factor and relevel to 3 as reference
+# Make sure clusters are a factor and relevel to 3 as reference
 
-metadata_gse21257$clusters <- as.factor(metadata_gse21257$clusters)
+metadata_gsemerged$clusters <- as.factor(metadata_gsemerged$clusters)
 
-metadata_gse21257$clusters <- relevel(metadata_gse21257$clusters, 3)
+metadata_gsemerged$clusters <- relevel(metadata_gsemerged$clusters, 3)
+
+# Match cluster colors to factor levels for survival plots
+
+col_scheme_km <- col_scheme[c(3, 1, 2)]
+
+# Select patients with available relapse data
+
+metadata_gsemerged_rec <- metadata_gsemerged %>%
+  dplyr::filter(!is.na(relapse_time_21257), !is.na(relapse_stat_21257))
 
 # Cox model for relapse
 
-cox_gse21257_rec <- survival::coxph(Surv(as.numeric(metadata_gse21257$relapse_time), metadata_gse21257$relapse_stat) ~ clusters, metadata_gse21257)
+cox_gsemerged_rec <- survival::coxph(Surv(as.numeric(relapse_time_21257), relapse_stat_21257) ~ clusters, data = metadata_gsemerged_rec)
 
-# PH asumption
+# PH assumption
 
-pha <- survival::cox.zph(cox_gse21257_rec)
+pha <- survival::cox.zph(cox_gsemerged_rec)
 
 # Fit for KM plots
 
-fit_km <- survival::survfit(Surv(as.numeric(metadata_gse21257$relapse_time), metadata_gse21257$relapse_stat) ~ clusters, metadata_gse21257)
+fit_km <- survival::survfit(Surv(as.numeric(relapse_time_21257), relapse_stat_21257) ~ clusters, data = metadata_gsemerged_rec)
 
 # Prepare relapse plot
 
-surv_plot_gse21257_rec <- survminer::ggsurvplot(
+surv_plot_gsemerged_rec <- survminer::ggsurvplot(
   fit_km,
-  data = metadata_gse21257,
+  data = metadata_gsemerged_rec,
   pval = TRUE,
   risk.table = TRUE,
-  pval.size = p_size,
+  pval.size = 3,
   pval.coord = p_coord,
-  font.legend = text_size,
   legend = "none",
-  
+  legend.labs = c("C3", "C1", "C2"),
   
   xlim = c(0, 250),
   break.time.by = 50,
-  ggtheme = theme_classic(base_size = base_size),
   
+  ggtheme = theme_classic(base_size = 9),
+  tables.theme = theme_classic(base_size = 8),
+  risk.table.fontsize = 3,
   
-  linewidth = line_width,
-  
-  palette = col_scheme
+  size = 0.7,
+  palette = col_scheme_km
 )
 
-# Add ph asumption to plot
 
-surv_plot_gse21257_rec$plot <- surv_plot_gse21257_rec$plot + 
+# Add PH assumption to plot
+
+surv_plot_gsemerged_rec$plot <- surv_plot_gsemerged_rec$plot +
   ph_coord(pha) +
-  labs(y = "Recurrence")
+  labs(title = "Validation: Recurrence-free survival", y = "Survival probability") +
+  theme(plot.title = element_text(size = 10, face = "bold", hjust = 0.5))
+
+
+# Select patients with available survival data
+
+metadata_gsemerged_surv <- metadata_gsemerged %>%
+  dplyr::filter(!is.na(survival_time_21257), !is.na(survival_stat_21257))
+
+
 
 # Cox for survival
 
-cox_gse21257 <- survival::coxph(Surv(as.numeric(metadata_gse21257$survival_time), metadata_gse21257$survival_stat) ~ clusters, metadata_gse21257)
+cox_gsemerged <- survival::coxph(Surv(as.numeric(survival_time_21257), survival_stat_21257) ~ clusters, data = metadata_gsemerged_surv)
 
 # PH asumption
 
-pha <- survival::cox.zph(cox_gse21257)
+pha <- survival::cox.zph(cox_gsemerged)
 
-fit_km <- survival::survfit(Surv(as.numeric(metadata_gse21257$survival_time), metadata_gse21257$survival_stat) ~ clusters, metadata_gse21257)
+# Fit for KM plots
+
+fit_km <- survival::survfit(Surv(as.numeric(survival_time_21257), survival_stat_21257) ~ clusters, data = metadata_gsemerged_surv)
 
 # Prepare plot for survival
 
-surv_plot_gse21257 <- survminer::ggsurvplot(
+surv_plot_gsemerged <- survminer::ggsurvplot(
   fit_km,
-  data = metadata_gse21257,
+  data = metadata_gsemerged_surv,
   pval = TRUE,
   risk.table = TRUE,
-  pval.size = p_size,
+  pval.size = 3,
   pval.coord = p_coord,
-  font.legend = text_size - 1,
   legend = "none",
-  
-  
+  legend.labs = c("C3", "C1", "C2"),
   
   xlim = c(0, 250),
   break.time.by = 50,
-  ggtheme = theme_classic(base_size = base_size),
   
+  ggtheme = theme_classic(base_size = 9),
+  tables.theme = theme_classic(base_size = 8),
+  risk.table.fontsize = 3,
   
-  linewidth = line_width,
-  
-  palette = col_scheme
+  size = 0.7,
+  palette = col_scheme_km
 )
 
-surv_plot_gse21257$plot <- surv_plot_gse21257$plot + 
+# PH assumption plot
+surv_plot_gsemerged$plot <- surv_plot_gsemerged$plot +
   ph_coord(pha) +
-  labs(title = "GSE21257",
-       y = "Survival")
-
+  labs(title = "Validation: Overall survival", y = "Survival probability") +
+  theme(plot.title = element_text(size = 10, face = "bold", hjust = 0.5))
 
 
 # Hist sub and huvos analysis ---------------------------------------------
 
-# Select the columns to fuse metadata objects
+# Select variables from merged GSE metadata
 
-
-metad_heatmap_33382 <- metadata_33382 %>% 
-  dplyr::select(clusters, hist_sub, huvos, response, metastasis_5y, cohort) %>% 
-  dplyr::rename(hist_sub = "hist_sub" ,
-                relapse_stat = "metastasis_5y")
-
-
-metad_heatmap_21257 <- metadata_gse21257 %>% 
-  dplyr::select(clusters, hist_sub, huvos, response, relapse_stat, cohort) %>% 
-  mutate(hist_sub = tolower(hist_sub),
-         huvos = tolower(huvos))
-
-# Bind the metadata objects
-
-metad_heatmap <- bind_rows(metad_heatmap_21257, metad_heatmap_33382) %>% 
-  mutate(hist_sub = paste0(toupper(substr(hist_sub, 1, 1)), substr(hist_sub, 2, nchar(hist_sub))))
+metad_heatmap <- metadata_gsemerged %>%
+  dplyr::select(clusters, hist_sub_com, huvos) %>%
+  dplyr::rename(hist_sub = hist_sub_com) %>%
+  mutate(
+    hist_sub = as.character(hist_sub),
+    hist_sub = paste0(toupper(substr(hist_sub, 1, 1)), substr(hist_sub, 2, nchar(hist_sub))),
+    huvos = tolower(as.character(huvos))
+  )
 
 # Distances for dendograms in heatmap
 
@@ -186,6 +201,7 @@ tree_top_hist <- ggtree(col_hc_hist, hang = -1) +
 
 # Add dendograms
 
+
 heat_hist <- 
   heat_hist %>% 
   insert_right(tree_right_hist, width = 0.1) %>% 
@@ -193,16 +209,20 @@ heat_hist <-
 
 # Chi squared test comparing hist subtypes across clusters
 
-hist_chi_sqr <- chisq.test(table(metad_heatmap$clusters, metad_heatmap$hist_sub), simulate.p.value = TRUE, B = 10000)
+set.seed(42)
+
+hist_chi_sqr <- metad_heatmap %>%
+  filter(!is.na(hist_sub), hist_sub != "Unknown") %>%
+  with(table(clusters, hist_sub)) %>%
+  chisq.test(simulate.p.value = TRUE, B = 10000)
 
 # Huvos heatmap ignoring unknown
 
 huvos_clean <- metad_heatmap %>%
-  filter(huvos != "unknown") %>%
-  mutate(
-    huvos = factor(huvos, levels = c("1", "2", "3", "4")),
-    clusters = factor(clusters)
-  )
+  filter(huvos %in% c("1", "2", "3", "4")) %>%
+  mutate(huvos = factor(huvos, levels = c("1", "2", "3", "4")),
+         clusters = factor(clusters))
+
 
 # Convert to binary
 
@@ -211,15 +231,16 @@ huvos_binary <- huvos_clean %>%
 
 tab_binary <- table(huvos_binary$clusters, huvos_binary$response)
 
+
 # Chi squared test comparing huvos between clusters
 
 huvos_val_chsq <- chisq.test(tab_binary)
 
-# Prepare for hatmap
+
+# Prepare for heatmap
 
 metad_table_huvos <- 
-  metad_heatmap %>% 
-  filter(!(huvos == "unknown")) %>% 
+  huvos_clean %>% 
   group_by(clusters) %>% 
   dplyr::count(huvos) %>% 
   ungroup() %>% 
@@ -228,28 +249,37 @@ metad_table_huvos <-
 
 # Create heatmap
 
-heat_huvos <- metad_table_huvos %>% 
+heat_huvos <- metad_table_huvos %>%
   ggplot(aes(x = clusters, y = huvos, fill = prop)) +
-  geom_tile(color = "white", lwd = 0.5, linetype = 1) + 
+  geom_tile(color = "white",
+            lwd = 0.5,
+            linetype = 1) +
   scale_fill_gradient2(
-    low = fill_col["low"], 
-    mid = fill_col["mid"], 
+    low = fill_col["low"],
+    mid = fill_col["mid"],
     high = fill_col["high"],
-    midpoint = 0.4) + 
-  legend + 
+    midpoint = 0.4
+  ) +
+  legend +
   theme_classic(base_size = base_size) +
-  title_size
-  labs(x = "Clusters", y = "Huvos grade", fill = "Freq", title = "Proportion of patients with each Huvos grade for each cluster")
+  title_size +
+  labs(x = "Clusters",
+       y = "Huvos grade",
+       fill = "Frequency",
+       title = "Distribution of Huvos grades across clusters")
 
 
-saveRDS(surv_plot_gse21257     , "./results/clinical_res/surv_plot_gse21257.RDS")
-saveRDS(surv_plot_gse21257_rec , "./results/clinical_res/surv_plot_gse21257_rec.RDS")
-saveRDS(cox_gse21257           , "./results/clinical_res/cox_gse21257.RDS")
-saveRDS(cox_gse21257_rec       , "./results/clinical_res/cox_gse21257_rec.RDS")
-saveRDS(heat_hist              , "./results/clinical_res/heat_hist.RDS")
-saveRDS(heat_huvos             , "./results/clinical_res/heat_huvos.RDS")
-saveRDS(hist_chi_sqr           , "./results/clinical_res/hist_chi_sqr.RDS")
-saveRDS(huvos_val_chsq         , "./results/clinical_res/huvos_val_chsq.RDS")
+saveRDS(surv_plot_gsemerged     , "./results/clinical_res/surv_plot_gsemerged.RDS")
+saveRDS(surv_plot_gsemerged_rec , "./results/clinical_res/surv_plot_gsemerged_rec.RDS")
+saveRDS(cox_gsemerged           , "./results/clinical_res/cox_gsemerged.RDS")
+saveRDS(cox_gsemerged_rec       , "./results/clinical_res/cox_gsemerged_rec.RDS")
+saveRDS(heat_hist               , "./results/clinical_res/heat_hist.RDS")
+saveRDS(heat_huvos              , "./results/clinical_res/heat_huvos.RDS")
+saveRDS(hist_chi_sqr            , "./results/clinical_res/hist_chi_sqr.RDS")
+saveRDS(huvos_val_chsq          , "./results/clinical_res/huvos_val_chsq.RDS")
+
+print(surv_plot_gsemerged)
+print(surv_plot_gsemerged_rec)
 
 rm(list = ls())
 
