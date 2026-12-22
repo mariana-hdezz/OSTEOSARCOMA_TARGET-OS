@@ -165,29 +165,46 @@ col_hc_hist <- hclust(dist(t(table(metad_heatmap$hist_sub, metad_heatmap$cluster
 
 # Obtain counts and proportions of hist subtype by cluster
 
-metad_table_hist <- 
-  metad_heatmap %>% 
-  group_by(clusters) %>% 
-  dplyr::count(hist_sub) %>% 
-  ungroup() %>% 
-  group_by(hist_sub) %>% 
+metad_table_hist <-
+  metad_heatmap %>%
+  group_by(clusters) %>%
+  dplyr::count(hist_sub) %>%
+  ungroup() %>%
+  tidyr::complete(clusters, hist_sub, fill = list(n = 0)) %>%
+  group_by(hist_sub) %>%
   mutate(prop = n / sum(n))
 
-# Initiall heatmap
+# Initial heatmap
 
-heat_hist <- metad_table_hist %>% 
+heat_hist <- metad_table_hist %>%
   ggplot(aes(x = clusters, y = hist_sub, fill = prop)) +
-  geom_tile(color = "white", lwd = 0.5, linetype = 1) + 
-  theme_classic(base_size = base_size) +
-  legend +
-  title_size + 
-  theme(axis.text.y = element_text(angle = 45)) +
+  geom_tile(color = "white",
+            lwd = 0.5,
+            linetype = 1) +
+  theme_classic(base_size = 9) +
+  theme(
+    plot.title = element_text(size = 10, face = "bold", hjust = 0.5),
+    axis.text.x = element_text(size = 8, color = "black"),
+    axis.text.y = element_text(
+      size = 8,
+      angle = 0,
+      color = "black"
+    ),
+    legend.title = element_text(size = 8),
+    legend.text = element_text(size = 8)
+  ) +
   scale_fill_gradient2(
-    low = fill_col["low"], 
-    mid = fill_col["mid"], 
+    low = fill_col["low"],
+    mid = fill_col["mid"],
     high = fill_col["high"],
-    midpoint = 0.5) + 
-  labs(x = "Clusters", y = "Histologic subtype", fill = "Frequency")
+    midpoint = 0.5,
+    limits = c(0, 1),
+    breaks = seq(0, 1, 0.25)
+  ) +
+  labs(x = "Clusters",
+       y = "Histologic subtype",
+       fill = "Proportion",
+       title = "Validation: Histologic subtypes")
 
 # Prepare dendograms
 
@@ -244,8 +261,11 @@ metad_table_huvos <-
   group_by(clusters) %>% 
   dplyr::count(huvos) %>% 
   ungroup() %>% 
+  tidyr::complete(clusters, huvos, fill = list(n = 0)) %>%
   group_by(huvos) %>% 
   mutate(prop = n / sum(n))
+
+# Create heatmap
 
 # Create heatmap
 
@@ -258,15 +278,21 @@ heat_huvos <- metad_table_huvos %>%
     low = fill_col["low"],
     mid = fill_col["mid"],
     high = fill_col["high"],
-    midpoint = 0.4
+    midpoint = 0.5,
+    limits = c(0, 1),
+    breaks = seq(0, 1, 0.25)
   ) +
-  legend +
-  theme_classic(base_size = base_size) +
-  title_size +
+  theme_classic(base_size = 9) +
+  theme(
+    plot.title = element_text(size = 10, face = "bold", hjust = 0.5),
+    axis.text = element_text(size = 8, color = "black"),
+    legend.title = element_text(size = 8),
+    legend.text = element_text(size = 8)
+  ) +
   labs(x = "Clusters",
        y = "Huvos grade",
-       fill = "Frequency",
-       title = "Distribution of Huvos grades across clusters")
+       fill = "Proportion",
+       title = "Validation: Huvos grades")
 
 
 saveRDS(surv_plot_gsemerged     , "./results/clinical_res/surv_plot_gsemerged.RDS")
@@ -280,6 +306,8 @@ saveRDS(huvos_val_chsq          , "./results/clinical_res/huvos_val_chsq.RDS")
 
 print(surv_plot_gsemerged)
 print(surv_plot_gsemerged_rec)
+heat_hist
+heat_huvos
 
 rm(list = ls())
 
