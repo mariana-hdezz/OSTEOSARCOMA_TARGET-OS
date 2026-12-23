@@ -176,7 +176,7 @@ plot_1 <- (p1 | p2 | p3) +
 
 ggsave(
   plot = plot_1,
-  filename = "figures/figure_clinical.tiff",
+  filename = "figures/figure_2.tiff",
   device = "tiff",
   dpi = 600,
   width = 160,
