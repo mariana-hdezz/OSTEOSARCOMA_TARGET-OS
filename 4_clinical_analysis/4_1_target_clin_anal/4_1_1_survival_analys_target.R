@@ -80,27 +80,39 @@ surv_plot <- survminer::ggsurvplot(
   data = metadata_os,
   pval = TRUE,
   risk.table = TRUE,
-  pval.size = 3,
+  pval.size = 1.5,
   pval.coord = p_coord,
   legend.labs = c("C3", "C1", "C2"),
-  font.legend = 8,
+  font.legend = 4,
   
   xlim = c(0, 200),
   break.time.by = 50,
   
-  ggtheme = theme_classic(base_size = 9),
+  ggtheme = theme_classic(base_size = 5),
   tables.theme = theme_classic(base_size = 8),
   risk.table.fontsize = 3,
   
-  size = 0.7,
+  size = 0.35,
+  censor.size = 1.5,
   palette = col_scheme_km
 )
 
 surv_plot$plot <- surv_plot$plot +
-  ph_coord(pha) +
+  annotate(
+    "text",
+    x = 150,
+    y = 0.20,
+    label = paste0("PH assumption ", round(pha$table[1, 3], 2)),
+    size = 1.5,
+    fontface = "bold"
+  ) +
   labs(title = "TARGET-OS: Overall survival", y = "Survival probability") +
-  theme(plot.title = element_text(size = 10, face = "bold", hjust = 0.5))
-  
+  theme(
+    plot.title = element_text(size = 5.5, face = "bold", hjust = 0.5),
+    axis.text = element_text(size = 4),
+    axis.title = element_text(size = 5)
+  )
+
 
 
 
@@ -127,7 +139,7 @@ surv_plot_rec <- survminer::ggsurvplot(
   data = metadata_os,
   pval = TRUE,
   risk.table = TRUE,
-  pval.size = 3,
+  pval.size = 1.5,
   pval.coord = p_coord,
   legend = "none",
   legend.labs = c("C3", "C1", "C2"),
@@ -135,24 +147,38 @@ surv_plot_rec <- survminer::ggsurvplot(
   xlim = c(0, 200),
   break.time.by = 50,
   
-  ggtheme = theme_classic(base_size = 9),
+  ggtheme = theme_classic(base_size = 5),
   tables.theme = theme_classic(base_size = 8),
   risk.table.fontsize = 3,
   
-  size = 0.7,
+  size = 0.35,
+  censor.size = 1.5,
   palette = col_scheme_km
 )
 
 surv_plot_rec$plot <- surv_plot_rec$plot +
-  ph_coord(pha_rec) +
+  annotate(
+    "text",
+    x = 150,
+    y = 0.20,
+    label = paste0("PH assumption ", round(pha_rec$table[1, 3], 2)),
+    size = 1.5,
+    fontface = "bold"
+  ) +
   labs(title = "TARGET-OS: Recurrence-free survival", y = "Survival probability") +
-  theme(plot.title = element_text(size = 10, face = "bold", hjust = 0.5))
+  theme(
+    plot.title = element_text(size = 5.5, face = "bold", hjust = 0.5),
+    axis.text = element_text(size = 4),
+    axis.title = element_text(size = 5)
+  )
 
 
 # Huvos chi squared -------------------------------------------------------
 
 huvos_meta <- metadata_os %>% 
   tidyr::drop_na(huvos_bin)
+
+set.seed(42)
 
 huvos_chi <- chisq.test(table(huvos_meta$huvos_bin, huvos_meta$clusters), simulate.p.value = TRUE, B = 10000)
 
@@ -197,6 +223,10 @@ saveRDS(surv_plot , "./results/clinical_res/surv_plot.RDS")
 saveRDS(surv_plot_rec , "./results/clinical_res/surv_plot_rec.RDS")
 saveRDS(huvos_chi, "./results/clinical_res/huvos_chisqr_target.RDS")
 saveRDS(huvos_meta_plot, "./results/clinical_res/huvos_meta_plot.RDS")
+
+print(surv_plot)
+print(surv_plot_rec)
+huvos_chi
 
 rm(list = ls())
 gc()

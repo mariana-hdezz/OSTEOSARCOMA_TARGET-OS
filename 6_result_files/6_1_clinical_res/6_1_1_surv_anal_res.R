@@ -164,15 +164,15 @@ p1 <- surv_plot$plot / surv_plot_rec$plot
 
 p2 <- surv_plot_gsemerged$plot / surv_plot_gsemerged_rec$plot
 
-p3_2 <- ggplotify::as.ggplot(heat_hist)
+p3_2 <- patchwork::wrap_elements(full = aplot::as.patchwork(heat_hist))
 
-p3 <- p3_2 / (heat_huvos +
+p3 <- p3_2 / (heat_huvos + 
                 scale_x_discrete(limits = c("2", "3", "1")))
 
 plot_1 <- (p1 | p2 | p3) +
-  patchwork::plot_layout(widths = c(2,2,3)) +
-  plot_annotation(tag_levels = "A") & 
-  theme(plot.tag = element_text(size = 8, face = "bold"))
+  patchwork::plot_layout(widths = c(2, 2, 3)) +
+  plot_annotation(tag_levels = "A") &
+  theme(plot.tag = element_text(size = 6, face = "bold"))
 
 ggsave(
   plot = plot_1,

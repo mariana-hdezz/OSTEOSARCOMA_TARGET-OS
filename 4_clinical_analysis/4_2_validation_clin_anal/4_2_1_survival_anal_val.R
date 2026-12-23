@@ -71,7 +71,7 @@ surv_plot_gsemerged_rec <- survminer::ggsurvplot(
   data = metadata_gsemerged_rec,
   pval = TRUE,
   risk.table = TRUE,
-  pval.size = 3,
+  pval.size = 1.5,
   pval.coord = p_coord,
   legend = "none",
   legend.labs = c("C3", "C1", "C2"),
@@ -79,11 +79,12 @@ surv_plot_gsemerged_rec <- survminer::ggsurvplot(
   xlim = c(0, 250),
   break.time.by = 50,
   
-  ggtheme = theme_classic(base_size = 9),
+  ggtheme = theme_classic(base_size = 5),
   tables.theme = theme_classic(base_size = 8),
   risk.table.fontsize = 3,
   
-  size = 0.7,
+  size = 0.35,
+  censor.size = 1.5,
   palette = col_scheme_km
 )
 
@@ -91,10 +92,20 @@ surv_plot_gsemerged_rec <- survminer::ggsurvplot(
 # Add PH assumption to plot
 
 surv_plot_gsemerged_rec$plot <- surv_plot_gsemerged_rec$plot +
-  ph_coord(pha) +
+  annotate(
+    "text",
+    x = 150,
+    y = 0.20,
+    label = paste0("PH assumption ", round(pha$table[1, 3], 2)),
+    size = 1.5,
+    fontface = "bold"
+  ) +
   labs(title = "Validation: Recurrence-free survival", y = "Survival probability") +
-  theme(plot.title = element_text(size = 10, face = "bold", hjust = 0.5))
-
+  theme(
+    plot.title = element_text(size = 5.5, face = "bold", hjust = 0.5),
+    axis.text = element_text(size = 4),
+    axis.title = element_text(size = 5)
+  )
 
 # Select patients with available survival data
 
@@ -122,7 +133,7 @@ surv_plot_gsemerged <- survminer::ggsurvplot(
   data = metadata_gsemerged_surv,
   pval = TRUE,
   risk.table = TRUE,
-  pval.size = 3,
+  pval.size = 1.5,
   pval.coord = p_coord,
   legend = "none",
   legend.labs = c("C3", "C1", "C2"),
@@ -130,19 +141,32 @@ surv_plot_gsemerged <- survminer::ggsurvplot(
   xlim = c(0, 250),
   break.time.by = 50,
   
-  ggtheme = theme_classic(base_size = 9),
+  ggtheme = theme_classic(base_size = 5),
   tables.theme = theme_classic(base_size = 8),
   risk.table.fontsize = 3,
   
-  size = 0.7,
+  size = 0.35,
+  censor.size = 1.5,
+
   palette = col_scheme_km
 )
 
 # PH assumption plot
 surv_plot_gsemerged$plot <- surv_plot_gsemerged$plot +
-  ph_coord(pha) +
+  annotate(
+    "text",
+    x = 150,
+    y = 0.20,
+    label = paste0("PH assumption ", round(pha$table[1, 3], 2)),
+    size = 1.5,
+    fontface = "bold"
+  ) +
   labs(title = "Validation: Overall survival", y = "Survival probability") +
-  theme(plot.title = element_text(size = 10, face = "bold", hjust = 0.5))
+  theme(
+    plot.title = element_text(size = 5.5, face = "bold", hjust = 0.5),
+    axis.text = element_text(size = 4),
+    axis.title = element_text(size = 5)
+  )
 
 
 # Hist sub and huvos analysis ---------------------------------------------
@@ -179,19 +203,20 @@ metad_table_hist <-
 heat_hist <- metad_table_hist %>%
   ggplot(aes(x = clusters, y = hist_sub, fill = prop)) +
   geom_tile(color = "white",
-            lwd = 0.5,
+            lwd = 0.2,
             linetype = 1) +
-  theme_classic(base_size = 9) +
+  theme_classic(base_size = 5) +
   theme(
-    plot.title = element_text(size = 10, face = "bold", hjust = 0.5),
-    axis.text.x = element_text(size = 8, color = "black"),
+    plot.title = element_text(size = 5.5, face = "bold", hjust = 0.5),
+    axis.text.x = element_text(size = 4, color = "black"),
     axis.text.y = element_text(
-      size = 8,
+      size = 4,
       angle = 0,
       color = "black"
     ),
-    legend.title = element_text(size = 8),
-    legend.text = element_text(size = 8)
+    axis.title = element_text(size = 5),
+    legend.title = element_text(size = 4),
+    legend.text = element_text(size = 4)
   ) +
   scale_fill_gradient2(
     low = fill_col["low"],
@@ -201,6 +226,10 @@ heat_hist <- metad_table_hist %>%
     limits = c(0, 1),
     breaks = seq(0, 1, 0.25)
   ) +
+  guides(fill = guide_colourbar(
+    barheight = grid::unit(12, "mm"),
+    barwidth = grid::unit(2, "mm")
+  )) +
   labs(x = "Clusters",
        y = "Histologic subtype",
        fill = "Proportion",
@@ -272,7 +301,7 @@ metad_table_huvos <-
 heat_huvos <- metad_table_huvos %>%
   ggplot(aes(x = clusters, y = huvos, fill = prop)) +
   geom_tile(color = "white",
-            lwd = 0.5,
+            lwd = 0.2,
             linetype = 1) +
   scale_fill_gradient2(
     low = fill_col["low"],
@@ -282,13 +311,18 @@ heat_huvos <- metad_table_huvos %>%
     limits = c(0, 1),
     breaks = seq(0, 1, 0.25)
   ) +
-  theme_classic(base_size = 9) +
+  theme_classic(base_size = 5) +
   theme(
-    plot.title = element_text(size = 10, face = "bold", hjust = 0.5),
-    axis.text = element_text(size = 8, color = "black"),
-    legend.title = element_text(size = 8),
-    legend.text = element_text(size = 8)
+    plot.title = element_text(size = 5.5, face = "bold", hjust = 0.5),
+    axis.text = element_text(size = 4, color = "black"),
+    axis.title = element_text(size = 5),
+    legend.title = element_text(size = 4),
+    legend.text = element_text(size = 4)
   ) +
+  guides(fill = guide_colourbar(
+    barheight = grid::unit(12, "mm"),
+    barwidth = grid::unit(2, "mm")
+  )) +
   labs(x = "Clusters",
        y = "Huvos grade",
        fill = "Proportion",
