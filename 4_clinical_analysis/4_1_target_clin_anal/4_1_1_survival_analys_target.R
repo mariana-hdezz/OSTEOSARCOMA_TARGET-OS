@@ -5,11 +5,11 @@
 #> 
 ##> Plots:------------------------------------------------------------------ 
 ###> surv_plot: Kaplan Meier curve with survival as outcome
-###> surv_plot_rec: Kaplan Meier curve with recurrence as outcome
+###> surv_plot_efs: Kaplan Meier curve for event-free survival
 #
 ##> Statistics:-------------------------------------------------------------
 ###> summary_cox: Cox analysis of survival as outcome
-###> summary_cox_rec: Cox analysis of recurrence as outcome
+###> summary_cox_efs: Cox analysis of event-free survival
 ###> huvos_chi: Chi squared test comparing huvos grade between clusters
 #
 ##> Accompanying plots and results (not as objects):------------------------
@@ -116,26 +116,22 @@ surv_plot$plot <- surv_plot$plot +
 
 
 
-# Recurrence --------------------------------------------------------------
-
+# Event-free survival -----------------------------------------------------
 
 metadata_os %>%
   group_by(clusters) %>%
-  dplyr::count(relapse_stat)
+  dplyr::count(efs_stat)
 
-cox_rec <- survival::coxph(
-  Surv(metadata_os$time_to_first_event, metadata_os$relapse_stat) ~ clusters,
-  metadata_os %>% mutate(clusters = factor(clusters))
-)
+cox_efs <- survival::coxph(Surv(time_to_first_event, efs_stat) ~ clusters, data = metadata_os)
 
-summary_cox_rec <- summary(cox_rec)
+summary_cox_efs <- summary(cox_efs)
 
-pha_rec <- survival::cox.zph(cox_rec)
-fit_km_rec <- survival::survfit(Surv(metadata_os$time_to_first_event, metadata_os$relapse_stat) ~ clusters,
-                                metadata_os)
+pha_efs <- survival::cox.zph(cox_efs)
 
-surv_plot_rec <- survminer::ggsurvplot(
-  fit_km_rec,
+fit_km_efs <- survival::survfit(Surv(time_to_first_event, efs_stat) ~ clusters, data = metadata_os)
+
+surv_plot_efs <- survminer::ggsurvplot(
+  fit_km_efs,
   data = metadata_os,
   pval = TRUE,
   risk.table = TRUE,
@@ -156,16 +152,16 @@ surv_plot_rec <- survminer::ggsurvplot(
   palette = col_scheme_km
 )
 
-surv_plot_rec$plot <- surv_plot_rec$plot +
+surv_plot_efs$plot <- surv_plot_efs$plot +
   annotate(
     "text",
     x = 150,
     y = 0.20,
-    label = paste0("PH assumption ", round(pha_rec$table[1, 3], 2)),
+    label = paste0("PH assumption ", round(pha_efs$table[1, 3], 2)),
     size = 1.5,
     fontface = "bold"
   ) +
-  labs(title = "TARGET-OS: Recurrence-free survival", y = "Survival probability") +
+  labs(title = "TARGET-OS: Event-free survival", y = "Event-free survival probability") +
   theme(
     plot.title = element_text(size = 5.5, face = "bold", hjust = 0.5),
     axis.text = element_text(size = 4),
@@ -217,15 +213,15 @@ if(dir.exists("./results/clinical_res/")){
 
 
 
-saveRDS(cox , "./results/clinical_res/cox.RDS")
-saveRDS(cox_rec , "./results/clinical_res/cox_rec.RDS")
-saveRDS(surv_plot , "./results/clinical_res/surv_plot.RDS")
-saveRDS(surv_plot_rec , "./results/clinical_res/surv_plot_rec.RDS")
+saveRDS(cox, "./results/clinical_res/cox.RDS")
+saveRDS(cox_efs, "./results/clinical_res/cox_efs.RDS")
+saveRDS(surv_plot, "./results/clinical_res/surv_plot.RDS")
+saveRDS(surv_plot_efs, "./results/clinical_res/surv_plot_efs.RDS")
 saveRDS(huvos_chi, "./results/clinical_res/huvos_chisqr_target.RDS")
 saveRDS(huvos_meta_plot, "./results/clinical_res/huvos_meta_plot.RDS")
 
 print(surv_plot)
-print(surv_plot_rec)
+print(surv_plot_efs)
 huvos_chi
 
 rm(list = ls())
