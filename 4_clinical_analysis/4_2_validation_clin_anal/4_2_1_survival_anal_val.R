@@ -2,19 +2,19 @@
 #> Script for clinical analysis of clusters in the merged GSE validation cohort
 #>
 #> Cluster assignments based on GSE33382 expression data
-#> Survival and recurrence data available for patients matched to GSE21257
+#> Survival and metastasis data available for patients matched to GSE21257
 #>
 #> Results saved:-------------------------------------------------------------
 #>
 ##> Plots:
 ###> surv_plot_gsemerged: Kaplan Meier curve for overall survival
-###> surv_plot_gsemerged_rec: Kaplan Meier curve for recurrence-free survival
+###> surv_plot_gsemerged_md: Kaplan Meier curve for metastasis or death
 ###> heat_hist: Heatmap of histologic subtypes across clusters
 ###> heat_huvos: Heatmap of Huvos grades across clusters
 #>
 ##> Statistics:
 ###> cox_gsemerged: Cox analysis of overall survival
-###> cox_gsemerged_rec: Cox analysis of recurrence
+###> cox_gsemerged_md: Cox analysis of time to metastasis or death
 ###> hist_chi_sqr: Chi squared test comparing histologic subtypes across clusters
 ###> huvos_val_chsq: Chi squared test comparing binary Huvos response across clusters
 #>
@@ -47,28 +47,45 @@ metadata_gsemerged$clusters <- relevel(metadata_gsemerged$clusters, 3)
 
 col_scheme_km <- col_scheme[c(3, 1, 2)]
 
-# Select patients with available relapse data
 
-metadata_gsemerged_rec <- metadata_gsemerged %>%
-  dplyr::filter(!is.na(relapse_time_21257), !is.na(relapse_stat_21257))
 
-# Cox model for relapse
+# Metastasis or death -----------------------------------------------------
 
-cox_gsemerged_rec <- survival::coxph(Surv(as.numeric(relapse_time_21257), relapse_stat_21257) ~ clusters, data = metadata_gsemerged_rec)
+# Select patients with available clinical follow-up
+
+metadata_gsemerged_md <- metadata_gsemerged %>%
+  dplyr::filter(
+    !is.na(metastasis_time_21257),!is.na(metastasis_stat_21257),!is.na(survival_time_21257),!is.na(survival_stat_21257)
+  ) %>%
+  mutate(
+    md_stat = as.integer(metastasis_stat_21257 == 1 |
+                           survival_stat_21257 == 1),
+    md_time = case_when(
+      metastasis_stat_21257 == 1 & survival_stat_21257 == 1 ~
+        pmin(metastasis_time_21257, survival_time_21257),
+      metastasis_stat_21257 == 1 ~ metastasis_time_21257,
+      survival_stat_21257 == 1 ~ survival_time_21257,
+      TRUE ~ metastasis_time_21257
+    )
+  )
+
+# Cox model for metastasis or death
+
+cox_gsemerged_md <- survival::coxph(Surv(md_time, md_stat) ~ clusters, data = metadata_gsemerged_md)
 
 # PH assumption
 
-pha <- survival::cox.zph(cox_gsemerged_rec)
+pha <- survival::cox.zph(cox_gsemerged_md)
 
 # Fit for KM plots
 
-fit_km <- survival::survfit(Surv(as.numeric(relapse_time_21257), relapse_stat_21257) ~ clusters, data = metadata_gsemerged_rec)
+fit_km <- survival::survfit(Surv(md_time, md_stat) ~ clusters, data = metadata_gsemerged_md)
 
-# Prepare relapse plot
+# Prepare plot
 
-surv_plot_gsemerged_rec <- survminer::ggsurvplot(
+surv_plot_gsemerged_md <- survminer::ggsurvplot(
   fit_km,
-  data = metadata_gsemerged_rec,
+  data = metadata_gsemerged_md,
   pval = TRUE,
   risk.table = TRUE,
   pval.size = 1.5,
@@ -88,10 +105,9 @@ surv_plot_gsemerged_rec <- survminer::ggsurvplot(
   palette = col_scheme_km
 )
 
-
 # Add PH assumption to plot
 
-surv_plot_gsemerged_rec$plot <- surv_plot_gsemerged_rec$plot +
+surv_plot_gsemerged_md$plot <- surv_plot_gsemerged_md$plot +
   annotate(
     "text",
     x = 150,
@@ -100,7 +116,7 @@ surv_plot_gsemerged_rec$plot <- surv_plot_gsemerged_rec$plot +
     size = 1.5,
     fontface = "bold"
   ) +
-  labs(title = "Validation: Recurrence-free survival", y = "Survival probability") +
+  labs(title = "Validation: Metastasis or death", y = "Event-free probability") +
   theme(
     plot.title = element_text(size = 5.5, face = "bold", hjust = 0.5),
     axis.text = element_text(size = 4),
@@ -113,6 +129,7 @@ metadata_gsemerged_surv <- metadata_gsemerged %>%
   dplyr::filter(!is.na(survival_time_21257), !is.na(survival_stat_21257))
 
 
+# Survival -----------------------------------------------------
 
 # Cox for survival
 
@@ -329,19 +346,29 @@ heat_huvos <- metad_table_huvos %>%
        title = "Validation: Huvos grades")
 
 
-saveRDS(surv_plot_gsemerged     , "./results/clinical_res/surv_plot_gsemerged.RDS")
-saveRDS(surv_plot_gsemerged_rec , "./results/clinical_res/surv_plot_gsemerged_rec.RDS")
-saveRDS(cox_gsemerged           , "./results/clinical_res/cox_gsemerged.RDS")
-saveRDS(cox_gsemerged_rec       , "./results/clinical_res/cox_gsemerged_rec.RDS")
-saveRDS(heat_hist               , "./results/clinical_res/heat_hist.RDS")
-saveRDS(heat_huvos              , "./results/clinical_res/heat_huvos.RDS")
-saveRDS(hist_chi_sqr            , "./results/clinical_res/hist_chi_sqr.RDS")
-saveRDS(huvos_val_chsq          , "./results/clinical_res/huvos_val_chsq.RDS")
+saveRDS(surv_plot_gsemerged, "./results/clinical_res/surv_plot_gsemerged.RDS")
+saveRDS(surv_plot_gsemerged_md, "./results/clinical_res/surv_plot_gsemerged_md.RDS")
+saveRDS(cox_gsemerged, "./results/clinical_res/cox_gsemerged.RDS")
+saveRDS(cox_gsemerged_md, "./results/clinical_res/cox_gsemerged_md.RDS")
+saveRDS(heat_hist, "./results/clinical_res/heat_hist.RDS")
+saveRDS(heat_huvos, "./results/clinical_res/heat_huvos.RDS")
+saveRDS(hist_chi_sqr, "./results/clinical_res/hist_chi_sqr.RDS")
+saveRDS(huvos_val_chsq, "./results/clinical_res/huvos_val_chsq.RDS")
 
 print(surv_plot_gsemerged)
-print(surv_plot_gsemerged_rec)
+print(surv_plot_gsemerged_md)
 heat_hist
 heat_huvos
+
+table(metadata_gsemerged_md$md_stat, useNA = "always")
+
+summary(cox_gsemerged_md)
+
+all(metadata_gsemerged_md$md_stat ==
+      metadata_gsemerged_md$metastasis_stat_21257)
+
+all(metadata_gsemerged_md$md_time ==
+      metadata_gsemerged_md$metastasis_time_21257)
 
 rm(list = ls())
 

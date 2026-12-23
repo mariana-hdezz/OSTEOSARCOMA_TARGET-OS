@@ -84,11 +84,11 @@ metadata_gse21257 <- pheno_gse21257 %>%
                                 yes = 1, 
                                 no = 0),
          survival_time = as.numeric(parse_number(`status:ch1`)),
-         relapse_stat = as.numeric(as.character(ifelse(`group:ch1` == "No metastases",
-                               0,
-                               1))),
-         relapse_time = case_when(
-           relapse_stat == 0 ~ survival_time,
+         metastasis_stat = as.numeric(as.character(ifelse(`group:ch1` == "No metastases",
+                                                          0,
+                                                          1))),
+         metastasis_time = case_when(
+           metastasis_stat == 0 ~ survival_time,
            str_starts(`group:ch1`, "Metastases pr") ~ 0,
            str_starts(`group:ch1`, "Metastases at") ~ parse_number(
              ifelse(str_starts(`group:ch1`, "Metastases at"), `group:ch1`, NA_character_)
@@ -344,11 +344,11 @@ metadata_21257_select <- metadata_gse21257 %>%
     huvos,
     survival_stat,
     survival_time,
-    relapse_stat,
-    relapse_time,
+    metastasis_stat,
+    metastasis_time,
     response
   ) %>%
-  rename_with( ~ paste0(.x, "_21257"), -geo_accession)
+  rename_with(~ paste0(.x, "_21257"), -geo_accession)
 
 # Add clinical data from gse21257
 
