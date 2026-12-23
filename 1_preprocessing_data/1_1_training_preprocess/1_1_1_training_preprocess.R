@@ -155,6 +155,11 @@ metadata_os <- metadata_os %>%
     survival_time = `Overall Survival Time in Days`,
     relapse_stat = ifelse(`First Event` == "Relapse", yes = 1, no = 0),
     # 1 = relapse, 0 = death, censored, SMN or no EVENT
+    efs_stat = case_when(
+      `First Event` %in% c("Relapse", "Death", "SMN") ~ 1,
+      `First Event` %in% c("No event", "Censored") ~ 0,
+      TRUE ~ NA_real_
+    ), 
     time_to_first_event = `Time to First Event in Days`,
     hist_res = gsub(".*\\b(\\d+/\\d+)\\b.*", "\\1", `Histologic response`),
     necrosis_at_surg = as.numeric(gsub("< ", "", `Percent necrosis`)),
@@ -179,7 +184,7 @@ metadata_os <- metadata_os %>%
     surgery = `Definitive Surgery`,
     site_progression = `Primary site progression`,
     treatment = Therapy,
-    first_event = "First Event"
+    first_event = `First Event`
   ) %>%
   dplyr::select(
     -c(
@@ -318,3 +323,4 @@ saveRDS(gene_dist, "./output_data/gene_dist.RDS")
 
 rm(list = ls())
 gc()
+
